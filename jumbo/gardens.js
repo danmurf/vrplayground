@@ -1,66 +1,18 @@
 import {plaza} from './plaza.js'
 import * as T from 'three'
 
-const pi=Math.PI,black=0x242729
-// A spray of twigs with individually shaded leaves. Cutouts are distributed
-// through each crown in 3D, including horizontal sprays seen from below.
-function foliage(b){
-  const {random}=b
-  const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=512
-  const ctx=canvas.getContext('2d')
-  function spray(x,y,a,length,level){
-    const dx=Math.cos(a)*length,dy=Math.sin(a)*length
-    ctx.strokeStyle='#685033';ctx.lineWidth=level+.8
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke()
-    if(level){
-      for(let i=0;i<5;i++){
-        const t=.25+i*.18
-        spray(x+dx*t,y+dy*t,a+(i===4?0:(i%2?1:-1)*(.44+random()*.74)),length*(.54+random()*.31),level-1)
-      }
-    }else for(let i=0;i<9;i++){
-      const t=random(),u=x+dx*t+random()*42-21,v=y+dy*t+random()*42-21
-      ctx.fillStyle='hsl('+(68+random()*30)+' 44% '+(18+random()*40)+'%)'
-      ctx.beginPath();ctx.ellipse(u,v,5+random()*6,2+random()*3,a+random()*4,0,pi*2);ctx.fill()
-    }
-  }
-  for(let j=0;j<6;j++)spray(256,266,j*pi/3,76,3)
-  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
-  // Keep cutout edges visible in lower mip levels.
-  return b.surface(0,{map,alphaTest:.36,side:T.DoubleSide,roughness:1})
-}
+import {planting} from './trees.js'
 
+const pi=Math.PI,black=0x242729
 export function gardens(b){
   const {box,rod,block,local,random,mat:{bark,plain,grass},panel}=b
-  const leaves=foliage(b)
+  const {leaves,tree}=planting(b)
+  b.leaves=leaves
   plaza(b,leaves)
-  function tree(x,z,h,r){
-    const trunk=h*.024
-    block(x,z,trunk*2,trunk*2)
-    const start=[x,h*.27,z]
-    rod(bark,0xc0b6a8,[x,-.06,z],start,trunk,.68,11)
-    for(let j=0;j<13;j++){
-      const a=j*2.4,spread=r*Math.sqrt(1-j/13)*.82
-      const end=[x+Math.cos(a)*spread,h*(.48+j*.035),z+Math.sin(a)*spread]
-      const mid=[x+(end[0]-x)*.47,h*(.37+j*.02),z+(end[2]-z)*.47]
-      rod(bark,0xcabeb6,[x,h*(.235+random()*.032),z],mid,trunk*.48,.6,6)
-      rod(bark,0xd4c8bc,mid,end,trunk*.29,.18,5)
-      for(let k=0;k<3;k++){
-        const twig=[end[0]+(random()-.5)*r*.65,end[1]+r*(random()*.48-.12),end[2]+(random()-.5)*r*.65]
-        rod(bark,0xae9d92,mid,twig,trunk*.14,.1,4)
-        for(let f=0;f<5;f++){
-          const w=r*(.51+random()*.4),y=twig[1]+(random()-.5)*r*.6
-          const tint=new T.Color(0xc2df99).multiplyScalar(.45+(y/h-.3)*1.1+random()*.51)
-          panel(leaves,tint,twig[0]+(random()-.5)*r*.53,y,twig[2]+(random()-.5)*r*.53,
-            w,w,a+k*2+f,random()*pi,random()*pi)
-        }
-      }
-    }
-  }
   for(const args of [[-6.8,14,13,5.1],[6.6,19,12,5],[8,13,10,3],[-10,34,11,4.8],
     [6,40,14,4.3],[-8,45,11,4],[-60,21,16,6],[-65,11,17,6],[-71,28,14,6],
-    [-29,-13,9,3.7],[-26,-13,8.5,3.4],[23,-8,12,4.8],[19,-17,14,5],
-    [-87,-9,15,7],[-88,9,12,6],[13,53,13,5],[-68,41,17,7]])tree(...args)
+    [-29,-13,12,3.35],[-26,-13,11,3.15],[23,-8,12,4.8],[19,-17,14,5],
+    [-86,14,12,5],[-71,8,13,4.6],[13,53,13,5],[-68,41,17,7]])tree(...args)
   function hedge(x,z,w,d){
     block(x,z,w,d)
     box(grass,0x679036,x,.5,z,w,1.1,d)
@@ -75,11 +27,12 @@ export function gardens(b){
     local(x,z,.52,()=>{
       block(0,0,2.7,2.7)
       for(let j=0;j<3;j++)local(0,0,j*2*pi/3,()=>{
-        box(plain,0x985933,0,.27,.78,2.74,.61,.07)
-        for(let k=0;k<14;k++)panel(leaves,0x9aa770,(random()-.5)*2,.66,random()*.7,1.05,1,random()*pi,random()*pi)
+        box(b.mat.iron,0xdfb19a,0,.38,.78,2.74,.84,.07)
+        box(plain,0x88523b,0,.81,.75,2.65,.035,.14)
+        for(let k=0;k<7;k++)panel(leaves,0x9aa770,(random()-.5)*2,.73,random()*.7,.68,.5,random()*pi,random()*pi)
       })
     })
-    tree(x,z,4.35+random()*1.1,1.08)
+    tree(x,z,5.6+random()*1.36,1.07,true)
   }
   function bollard(x,z){
     block(x,z,.15,.15)

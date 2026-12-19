@@ -7,7 +7,7 @@ export function groundShade(){
   canvas.width=canvas.height=2048
   const ctx=canvas.getContext('2d')
   ctx.fillStyle='white';ctx.fillRect(0,0,2048,2048)
-  ctx.scale(16,16);ctx.translate(88,48)
+  ctx.scale(16,16);ctx.translate(101,48)
   function stamp(frame,x,z,w,d){
     const e=frame.elements
     ctx.save()
@@ -35,7 +35,7 @@ export function shade(material,occlusion,patina){
         vec2 p=abs(site.xz);
         float radius=max(p.x,p.y);
         float height=site.y;
-        float contact=texture2D(ground,(site.xz+vec2(88.,48.))/128.).r;
+        float contact=texture2D(ground,(site.xz+vec2(101.,48.))/128.).r;
         float ao=mix(contact,1.,smoothstep(.0,1.4,height));
         float tower=1.-smoothstep(7.9,9.2,radius);
         float interior=1.-smoothstep(2.,7.8,radius);

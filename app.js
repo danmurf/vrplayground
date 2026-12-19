@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {places,landscape} from './worlds.js'
+import {places} from './worlds.js'
 const $=s=>document.querySelector(s)
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.04,160)
 scene.add(rig);rig.add(camera);camera.position.y=1.65
@@ -13,18 +13,14 @@ function resize(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
 }
 resize();window.onresize=resize
-const worlds=places.map(p=>p.create?null:landscape(p)),dialog=$('dialog'),menu=new T.Group()
+const worlds=[],dialog=$('dialog'),menu=new T.Group()
 scene.add(menu);menu.visible=false
 let current,active,notice
 function message(t){
   clearTimeout(notice);$('#status').hidden=false;$('#status').textContent=t
   notice=setTimeout(()=>$('#status').hidden=true,5500)
 }
-const limit=4.35
-function canWalk(x,z){
-  const test=worlds[current].canWalk
-  return test?test(x,z):Math.max(Math.abs(x),Math.abs(z))<=limit
-}
+const canWalk=(x,z)=>worlds[current].canWalk(x,z)
 function move(x,z){
   const p=camera.getWorldPosition(new T.Vector3())
   rig.position.x+=x-p.x
@@ -68,15 +64,8 @@ function walkVR(frame,dt){
     look.setFromQuaternion(orientation.copy(pose.transform.orientation))
     const speed=1.6*(Math.min(strength,1)-deadZone)/(1-deadZone)
     step.set(x,0,z).multiplyScalar(speed*dt/strength).applyAxisAngle(up,rig.rotation.y+look.y)
-    if(worlds[current].canWalk){
-      if(canWalk(head.x,head.z))walk(head,step)
-      else rig.position.add(step) // Let a room-scale user step back out of a solid.
-    }
-    // Limit stick movement without correcting physical movement beyond the edge.
-    else for(const axis of ['x','z']){
-      const p=head[axis]
-      rig.position[axis]+=T.MathUtils.clamp(step[axis],Math.min(0,-limit-p),Math.max(0,limit-p))
-    }
+    if(canWalk(head.x,head.z))walk(head,step)
+    else rig.position.add(step) // Allow recovery after a physical step into a solid.
   }
   rig.updateMatrixWorld(true)
 }
@@ -85,10 +74,9 @@ function choose(i){
   worlds[i]??=places[i].create()
   renderer.shadowMap.enabled=!!worlds[i].shadows
   current=i;scene.add(worlds[i].root);scene.fog=worlds[i].fog
-  $('#name').textContent=places[i].name;$('#label').textContent=places[i].label
-  $('#walk').textContent=worlds[i].canWalk?'Drag to look · WASD to walk · Tap ground to move':'Drag to look · WASD to walk'
+  $('#name').textContent=places[i].name;$('#label').textContent=places[i].location.toUpperCase()
   menu.visible=false;dialog.close()
-  const {x,z,yaw,pitch}=worlds[i].spawn??{x:0,z:1.9,yaw:0,pitch:0}
+  const {x,z,yaw,pitch}=worlds[i].spawn
   rig.rotation.y=renderer.xr.isPresenting?yaw:0
   if(!renderer.xr.isPresenting)camera.rotation.set(pitch,yaw,0,'YXZ')
   move(x,z)
@@ -104,7 +92,7 @@ function panel(text,y,index){
 }
 panel('Choose a place',.26)
 places.forEach((p,i)=>{
-  const b=document.createElement('button');b.textContent=p.name+'   ·   '+p.label.split('/')[1].trim()
+  const b=document.createElement('button');b.textContent=p.name+'   ·   '+p.location
   b.onclick=()=>choose(i);$('#options').append(b)
   panel(p.name,i*-.245,i)
 })
@@ -135,7 +123,7 @@ canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointerup=e=>{
-  if(!press||renderer.xr.isPresenting||!worlds[current].canWalk)return
+  if(!press||renderer.xr.isPresenting)return
   if(Math.hypot(press.x-e.clientX,press.y-e.clientY)>5)return
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera)
   const target=ray.ray.intersectPlane(floor,new T.Vector3())
@@ -148,7 +136,6 @@ canvas.onpointermove=e=>{
 }
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0)
 function clearPath(start,end){
-  if(!worlds[current].canWalk)return true
   const steps=Math.ceil(start.distanceTo(end)/.23)
   for(let i=1;i<steps;i++){
     const f=i/steps

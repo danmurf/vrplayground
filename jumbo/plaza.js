@@ -42,13 +42,9 @@ export function plaza(b,leaves){
   for(let j=0;j<176;j++)box(plain,0x212426,-59.5+.2*j,.71,-15.88,j%10?.018:.045,1.24,.031)
   for(const y of [.17,1.25])box(plain,0x222326,-42,y,-15.88,35.04,.044,.044)
   box(grass,0x9aba60,-27,.07,-12.8,7,.22,3.7)
-  for(let i=0;i<4;i++){
-    const x=-23.9+i*.21,z=2.5+i*1.23
-    block(x,z,.11,.11)
-    rod(plain,0xb5b4ad,[x,-.05,z],[x,.81,z],.058,1,10)
-  }
+
   // Café seating outside the Mercury.
-  local(-42,8,.31,()=>{
+  local(-42,7,-.415,()=>{
     for(let j=0;j<4;j++){
       const x=j*2.56-13
       block(x,-1.6,2,1.44)
@@ -66,7 +62,7 @@ export function plaza(b,leaves){
     }
     for(const x of [-2,10]){
       block(x,-1,4,.91)
-      for(let i=0;i<6;i++)box(plain,0xb79c78,x,.06+i*.128,-1,4,.12,.92)
+      for(let i=0;i<6;i++)box(b.mat.wood,0xfff0cc,x,.06+i*.128,-1,4,.12,.92)
       for(let i=0;i<22;i++)b.panel(leaves,0x9cbd78,x-1.9+i*.18,.78,-1,.96,.97,i,1.24)
     }
   })

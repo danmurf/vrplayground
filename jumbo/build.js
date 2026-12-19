@@ -3,7 +3,7 @@ import * as T from 'three'
 
 // Static geometry is grouped by material. Project masonry in metres so that
 // courses continue through adjoining piers, arch spandrels and mouldings.
-export function builder(root){
+export function builder(root,areas){
   let seed=1883
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   const contact=groundShade()
@@ -38,7 +38,12 @@ export function builder(root){
     iron:tiled('rusty_painted_metal',4),roof:tiled('clay_roof_tiles_02',2.5),
     yard:tiled('concrete_pavers_02',2.3,.65),
     paving:tiled('herringbone_brick_02',2),grass:tiled('grass_ground',4.5),bark:tiled('bark_platanus',1.8),
-    ruin:tiled('old_stone_wall_02',2.4),tar:tiled('asphalt_02',5.5)
+    ruin:tiled('stone_wall_03',2,.95),buff:tiled('yellow_brick',2.45,.55),
+    plaster:tiled('white_plaster_02',3.8),wood:tiled('oak_wood_planks',2.1),
+    glass:surface(1,new T.MeshBasicMaterial({vertexColors:true,combine:T.MixOperation,reflectivity:.24})),
+    glazing:surface(1,new T.MeshBasicMaterial({vertexColors:true,combine:T.MixOperation,reflectivity:.62,
+      transparent:true,opacity:.5,depthWrite:false})),
+    tar:tiled('asphalt_02',5.5)
   }
   const cube=new T.BoxGeometry(),plane=new T.PlaneGeometry()
   let frame=new T.Matrix4()
@@ -101,7 +106,7 @@ export function builder(root){
       return dx*dx+dz*dz<.21*.21
     })
   }
-  function finish(){
+  function flush(){
     for(const [material,b] of batches){
       if(!b.index.length)continue
       const geo=new T.BufferGeometry()
@@ -113,9 +118,14 @@ export function builder(root){
       mesh.castShadow=!material.transparent
       mesh.receiveShadow=true
       root.add(mesh)
+      for(const key of ['position','normal','color','uv','index'])b[key]=[]
     }
+  }
+  function finish(){
+    flush()
     batches.clear()
-    return (x,z)=>x>=-80&&x<=24&&z>=-17&&z<=47&&!blocks.some(test=>test(x,z))
+    return (x,z)=>areas.some(({bounds:[west,north,east,south]})=>
+      x>=west&&x<=east&&z>=north&&z<=south)&&!blocks.some(test=>test(x,z))
   }
   function lettering(text,color,background,font='bold 84px Georgia'){
     const canvas=document.createElement('canvas')
@@ -127,5 +137,5 @@ export function builder(root){
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
     return surface(0,{map})
   }
-  return {ready:()=>loaded,mat,add,box,panel,rod,local,profile,block,finish,surface,lettering,random,texture}
+  return {ready:()=>loaded,mat,add,box,panel,rod,local,profile,block,flush,finish,surface,lettering,random,texture}
 }
