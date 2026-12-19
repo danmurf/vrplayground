@@ -1,8 +1,10 @@
+import {jumbo} from './jumbo/index.js'
 import {atmosphere} from './atmosphere.js'
 import * as T from 'three'
 export const places = [
   {name:'Beacon Bay',label:'01   /   GOLDEN HOUR',night:false},
-  {name:'Pinewater',label:'02   /   BLUE HOUR',night:true}
+  {name:'Pinewater',label:'02   /   BLUE HOUR',night:true},
+  {name:'Jumbo Water Tower',label:'03   /   COLCHESTER',hash:'#jumbo',create:jumbo}
 ]
 
 // The same landing, in metres, keeps physical movement continuous between destinations.

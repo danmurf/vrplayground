@@ -13,7 +13,7 @@ function resize(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
 }
 resize();window.onresize=resize
-const worlds=places.map(landscape),dialog=$('dialog'),menu=new T.Group()
+const worlds=places.map(p=>p.create?null:landscape(p)),dialog=$('dialog'),menu=new T.Group()
 scene.add(menu);menu.visible=false
 let current,active,notice
 function message(t){
@@ -21,11 +21,22 @@ function message(t){
   notice=setTimeout(()=>$('#status').hidden=true,5500)
 }
 const limit=4.35
+function canWalk(x,z){
+  const test=worlds[current].canWalk
+  return test?test(x,z):Math.max(Math.abs(x),Math.abs(z))<=limit
+}
 function move(x,z){
   const p=camera.getWorldPosition(new T.Vector3())
-  rig.position.x+=T.MathUtils.clamp(x,-limit,limit)-p.x
-  rig.position.z+=T.MathUtils.clamp(z,-limit,limit)-p.z
+  rig.position.x+=x-p.x
+  rig.position.z+=z-p.z
   rig.updateMatrixWorld(true)
+}
+// Slide along solid faces, keeping the same collision rules for both inputs.
+function walk(p,delta){
+  const {x,z}=p
+  const dx=canWalk(x+delta.x,z)?delta.x:0
+  rig.position.x+=dx
+  if(canWalk(x+dx,z+delta.z))rig.position.z+=delta.z
 }
 const head=new T.Vector3(),step=new T.Vector3(),up=new T.Vector3(0,1,0)
 const orientation=new T.Quaternion(),look=new T.Euler(0,0,0,'YXZ')
@@ -57,8 +68,12 @@ function walkVR(frame,dt){
     look.setFromQuaternion(orientation.copy(pose.transform.orientation))
     const speed=1.6*(Math.min(strength,1)-deadZone)/(1-deadZone)
     step.set(x,0,z).multiplyScalar(speed*dt/strength).applyAxisAngle(up,rig.rotation.y+look.y)
+    if(worlds[current].canWalk){
+      if(canWalk(head.x,head.z))walk(head,step)
+      else rig.position.add(step) // Let a room-scale user step back out of a solid.
+    }
     // Limit stick movement without correcting physical movement beyond the edge.
-    for(const axis of ['x','z']){
+    else for(const axis of ['x','z']){
       const p=head[axis]
       rig.position[axis]+=T.MathUtils.clamp(step[axis],Math.min(0,-limit-p),Math.max(0,limit-p))
     }
@@ -67,12 +82,16 @@ function walkVR(frame,dt){
 }
 function choose(i){
   if(current!==undefined)scene.remove(worlds[current].root)
+  worlds[i]??=places[i].create()
+  renderer.shadowMap.enabled=!!worlds[i].shadows
   current=i;scene.add(worlds[i].root);scene.fog=worlds[i].fog
   $('#name').textContent=places[i].name;$('#label').textContent=places[i].label
+  $('#walk').textContent=worlds[i].canWalk?'Drag to look · WASD to walk · Tap ground to move':'Drag to look · WASD to walk'
   menu.visible=false;dialog.close()
-  rig.rotation.y=0
-  if(!renderer.xr.isPresenting)camera.rotation.set(0,0,0,'YXZ')
-  move(0,1.9)
+  const {x,z,yaw,pitch}=worlds[i].spawn??{x:0,z:1.9,yaw:0,pitch:0}
+  rig.rotation.y=renderer.xr.isPresenting?yaw:0
+  if(!renderer.xr.isPresenting)camera.rotation.set(pitch,yaw,0,'YXZ')
+  move(x,z)
 }
 function panel(text,y,index){
   const c=document.createElement('canvas');c.width=960;c.height=168
@@ -103,19 +122,40 @@ function toggle(){
 $('#places').onclick=$('#close').onclick=toggle
 const keys=new Set()
 onkeydown=e=>{
+  if(e.code==='KeyH'&&!e.repeat&&!dialog.open)document.body.classList.toggle('hide-ui')
   if(e.code==='KeyM'&&!e.repeat)toggle()
   keys.add(e.code)
 }
 onkeyup=e=>keys.delete(e.code)
 onblur=()=>keys.clear()
 const canvas=renderer.domElement
-canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+let press
+canvas.onpointerdown=e=>{
+  press={x:e.clientX,y:e.clientY}
+  canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointerup=e=>{
+  if(!press||renderer.xr.isPresenting||!worlds[current].canWalk)return
+  if(Math.hypot(press.x-e.clientX,press.y-e.clientY)>5)return
+  ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera)
+  const target=ray.ray.intersectPlane(floor,new T.Vector3())
+  if(target&&canWalk(target.x,target.z)&&clearPath(ray.ray.origin,target))move(target.x,target.z)
+}
 canvas.onpointermove=e=>{
   if(!canvas.hasPointerCapture(e.pointerId)||renderer.xr.isPresenting)return
   camera.rotation.y-=e.movementX*.004
   camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-e.movementY*.004,-1.45,1.45)
 }
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0)
+function clearPath(start,end){
+  if(!worlds[current].canWalk)return true
+  const steps=Math.ceil(start.distanceTo(end)/.23)
+  for(let i=1;i<steps;i++){
+    const f=i/steps
+    if(!canWalk(start.x+(end.x-start.x)*f,start.z+(end.z-start.z)*f))return false
+  }
+  return true
+}
 const hands=[0,1].map(i=>{
   const hand=renderer.xr.getController(i);rig.add(hand)
   const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,-1)]),new T.LineBasicMaterial({color:0xdafe99,fog:false,depthTest:false}))
@@ -129,8 +169,8 @@ const hands=[0,1].map(i=>{
       if(hit){line.scale.z=hit.distance;return hit.object.userData.index}
     }else{
       const p=ray.ray.intersectPlane(floor,new T.Vector3())
-      if(p&&Math.max(Math.abs(p.x),Math.abs(p.z))<limit){
-        dot.position.copy(p);dot.position.y=.015;dot.visible=true;line.scale.z=p.distanceTo(ray.ray.origin)
+      if(p&&canWalk(p.x,p.z)&&clearPath(ray.ray.origin,p)){
+        dot.position.copy(p);dot.position.y=.04;dot.visible=true;line.scale.z=p.distanceTo(ray.ray.origin)
         return p
       }
     }
@@ -152,10 +192,12 @@ $('#enter').onclick=async()=>{
       menu.visible=false;hands.forEach(h=>h.dot.visible=false);active=null;turnReady=true
       camera.position.set(0,1.65,0);camera.quaternion.identity();camera.updateMatrixWorld();choose(current);resize()
     })
+    const yaw=camera.rotation.y
     await renderer.xr.setSession(active)
+    rig.rotation.y=yaw
   }catch(e){if(active)await active.end();message('Could not enter VR. Check headset permissions and try again.')}
 }
-choose(0);$('#status').hidden=true
+choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)));$('#status').hidden=true
 let last=0
 renderer.setAnimationLoop((t,frame)=>{
   const dt=T.MathUtils.clamp((t-last)/1000,0,.05);last=t
@@ -170,9 +212,11 @@ renderer.setAnimationLoop((t,frame)=>{
   }else if(!dialog.open){
     const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
     camera.rotation.y+=axis('ArrowLeft','ArrowRight')*dt*1.5
-    const v=new T.Vector3(axis('KeyD','KeyA'),0,axis('KeyS','KeyW')).normalize().multiplyScalar(dt*2.5)
+    const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?5:2.5
+    const v=new T.Vector3(axis('KeyD','KeyA'),0,axis('KeyS','KeyW')).normalize().multiplyScalar(dt*speed)
     v.applyAxisAngle(new T.Vector3(0,1,0),camera.rotation.y)
-    if(v.lengthSq())move(rig.position.x+v.x,rig.position.z+v.z)
+    if(v.lengthSq())walk(rig.position,v)
   }
-  worlds[current].update(t*.001);renderer.render(scene,camera)
+  worlds[current].update(t*.001,rig.position,renderer,scene)
+  renderer.render(scene,camera)
 })

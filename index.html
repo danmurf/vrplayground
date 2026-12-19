@@ -6,6 +6,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#152937;color:ivory;font:16px system-ui,sans-serif}
+.hide-ui header,.hide-ui footer{display:none}
 canvas{display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 header,footer{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding:clamp(16px,4vw,54px);pointer-events:none}
@@ -16,9 +17,9 @@ button{pointer-events:auto;background:#102337b5;color:white;border:1px solid #ff
 button:hover,button:focus-visible{background:#40536a}
 #enter,#enter:hover{background:#dafe99;color:#142a29}
 small{letter-spacing:.2em;font-weight:600;font-size:11px}
-h1{font:normal clamp(44px,6vw,92px)/1 Georgia;letter-spacing:-.05em;margin:12px 0 0}
+h1{font:normal clamp(36px,5vw,80px)/1 Georgia;letter-spacing:-.05em;margin:12px 0 0}
 p{font-size:14px;line-height:1.7;margin:0}
-dialog{width:min(390px,92vw);padding:26px;border:1px solid #ffffff40;background:#132331f5;color:white;border-radius:24px}
+dialog{max-height:90vh;overflow:auto;width:min(390px,92vw);padding:26px;border:1px solid #ffffff40;background:#132331f5;color:white;border-radius:24px}
 dialog::backdrop{background:#05152566;backdrop-filter:blur(6px)}
 dialog button{width:100%;text-align:left;border-radius:14px;margin-top:12px}
 dialog p{margin-top:18px;color:#c1d4df}
@@ -27,8 +28,8 @@ dialog p{margin-top:18px;color:#c1d4df}
 @media(max-width:720px){footer{display:block}footer p{margin-top:16px}strong{font-size:15px}button{padding:10px 12px;font-size:13px}strong svg{display:none}}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#dafe99" stroke-width="2.5"><path d="M2 23 12 6l6 10 5-7 9 16H3z"/><circle cx="26" cy="4" r="2"/></svg>VR Playground</strong><button id="places">Places ⌄</button><button id="enter">Enter VR</button></header>
-<footer><div><small id="label"></small><h1 id="name"></h1></div><p>Drag to look · WASD to walk · M for places<br>VR · Left stick to walk · Right stick to turn<br>Grip for places · Trigger to teleport</p></footer>
-<dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Choose your current place to return to the start. In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><p>Use the left stick to walk around the dock. Push forward to move where you’re facing. Flick the right stick left or right to turn 30°.</p><button id="close">Close</button></dialog>
+<footer><div><small id="label"></small><h1 id="name"></h1></div><p><span id="walk"></span><br>M for places · H to hide controls<br>VR · Left stick to walk · Right stick to turn<br>Grip for places · Trigger to teleport</p></footer>
+<dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Choose your current place to return to the start. In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><p>Use the left stick to walk. Push forward to move where you’re facing. Flick the right stick left or right to turn 30°.</p><button id="close">Close</button></dialog>
 <div id="status">Loading landscapes…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js"}}</script>
 <script type="module">
