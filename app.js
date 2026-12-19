@@ -20,10 +20,49 @@ function message(t){
   clearTimeout(notice);$('#status').hidden=false;$('#status').textContent=t
   notice=setTimeout(()=>$('#status').hidden=true,5500)
 }
+const limit=4.35
 function move(x,z){
   const p=camera.getWorldPosition(new T.Vector3())
-  rig.position.x+=T.MathUtils.clamp(x,-4.35,4.35)-p.x
-  rig.position.z+=T.MathUtils.clamp(z,-4.35,4.35)-p.z
+  rig.position.x+=T.MathUtils.clamp(x,-limit,limit)-p.x
+  rig.position.z+=T.MathUtils.clamp(z,-limit,limit)-p.z
+  rig.updateMatrixWorld(true)
+}
+const head=new T.Vector3(),step=new T.Vector3(),up=new T.Vector3(0,1,0)
+const orientation=new T.Quaternion(),look=new T.Euler(0,0,0,'YXZ')
+let turnReady=true
+function walkVR(frame,dt){
+  if(menu.visible||frame.session.visibilityState!=='visible')return
+  let x=0,z=0,turn=0
+  for(const {handedness,gamepad} of frame.session.inputSources){
+    // xr-standard reserves axes 0 and 1 for the touchpad.
+    if(gamepad?.mapping!=='xr-standard'||gamepad.axes.length<4)continue
+    if(handedness==='left'){
+      x=gamepad.axes[2];z=gamepad.axes[3]
+    }else if(handedness==='right')turn=gamepad.axes[2]
+  }
+  if(Math.abs(turn)<.3)turnReady=true
+  const snap=turnReady&&Math.abs(turn)>.7
+  const strength=Math.hypot(x,z),deadZone=.15
+  if(!snap&&strength<=deadZone)return
+  const pose=frame.getViewerPose(renderer.xr.getReferenceSpace())
+  if(!pose)return
+  rig.localToWorld(head.copy(pose.transform.position))
+  if(snap){
+    // Pivot around the headset, even after a physical step away from the origin.
+    turnReady=false
+    rig.rotation.y-=Math.sign(turn)*Math.PI/6
+    rig.position.copy(head).sub(step.copy(pose.transform.position).applyQuaternion(rig.quaternion))
+  }
+  if(strength>deadZone){
+    look.setFromQuaternion(orientation.copy(pose.transform.orientation))
+    const speed=1.6*(Math.min(strength,1)-deadZone)/(1-deadZone)
+    step.set(x,0,z).multiplyScalar(speed*dt/strength).applyAxisAngle(up,rig.rotation.y+look.y)
+    // Limit stick movement without correcting physical movement beyond the edge.
+    for(const axis of ['x','z']){
+      const p=head[axis]
+      rig.position[axis]+=T.MathUtils.clamp(step[axis],Math.min(0,-limit-p),Math.max(0,limit-p))
+    }
+  }
   rig.updateMatrixWorld(true)
 }
 function choose(i){
@@ -31,6 +70,7 @@ function choose(i){
   current=i;scene.add(worlds[i].root);scene.fog=worlds[i].fog
   $('#name').textContent=places[i].name;$('#label').textContent=places[i].label
   menu.visible=false;dialog.close()
+  rig.rotation.y=0
   if(!renderer.xr.isPresenting)camera.rotation.set(0,0,0,'YXZ')
   move(0,1.9)
 }
@@ -38,7 +78,7 @@ function panel(text,y,index){
   const c=document.createElement('canvas');c.width=960;c.height=168
   const g=c.getContext('2d')
   g.fillStyle=index===undefined?'#122538':'#ecf1e4';g.beginPath();g.roundRect(0,0,960,168,32);g.fill()
-  g.fillStyle=index===undefined?'#ddffa7':'#122538';g.font='bold 56px system-ui';g.fillText(text,52,104)
+  g.fillStyle=index===undefined?'#ddffa7':'#122538';g.font='bold 56px system-ui';g.fillText(text,52,104,856)
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
   const m=new T.Mesh(new T.PlaneGeometry(1.2,.21),new T.MeshBasicMaterial({map,transparent:true,fog:false,depthTest:false}))
   m.position.y=y;m.renderOrder=10;m.userData.index=index;menu.add(m)
@@ -49,6 +89,7 @@ places.forEach((p,i)=>{
   b.onclick=()=>choose(i);$('#options').append(b)
   panel(p.name,i*-.245,i)
 })
+panel('Left stick to walk · Right stick to turn',places.length*-.245)
 function toggle(){
   if(!renderer.xr.isPresenting)return dialog.open?dialog.close():dialog.showModal()
   menu.visible=!menu.visible
@@ -88,7 +129,7 @@ const hands=[0,1].map(i=>{
       if(hit){line.scale.z=hit.distance;return hit.object.userData.index}
     }else{
       const p=ray.ray.intersectPlane(floor,new T.Vector3())
-      if(p&&Math.max(Math.abs(p.x),Math.abs(p.z))<4.35){
+      if(p&&Math.max(Math.abs(p.x),Math.abs(p.z))<limit){
         dot.position.copy(p);dot.position.y=.015;dot.visible=true;line.scale.z=p.distanceTo(ray.ray.origin)
         return p
       }
@@ -108,7 +149,7 @@ $('#enter').onclick=async()=>{
     dialog.close()
     active=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']})
     active.addEventListener('end',()=>{
-      menu.visible=false;hands.forEach(h=>h.dot.visible=false);active=null
+      menu.visible=false;hands.forEach(h=>h.dot.visible=false);active=null;turnReady=true
       camera.position.set(0,1.65,0);camera.quaternion.identity();camera.updateMatrixWorld();choose(current);resize()
     })
     await renderer.xr.setSession(active)
@@ -116,9 +157,10 @@ $('#enter').onclick=async()=>{
 }
 choose(0);$('#status').hidden=true
 let last=0
-renderer.setAnimationLoop(t=>{
-  const dt=Math.min(.05,(t-last)/1000);last=t
+renderer.setAnimationLoop((t,frame)=>{
+  const dt=T.MathUtils.clamp((t-last)/1000,0,.05);last=t
   if(renderer.xr.isPresenting){
+    walkVR(frame,dt)
     menu.children.forEach(m=>m.material.color.set(0xffffff))
     for(const {hand,aim,dot} of hands){
       if(!hand.visible){dot.visible=false;continue}

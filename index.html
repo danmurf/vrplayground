@@ -27,8 +27,8 @@ dialog p{margin-top:18px;color:#c1d4df}
 @media(max-width:720px){footer{display:block}footer p{margin-top:16px}strong{font-size:15px}button{padding:10px 12px;font-size:13px}strong svg{display:none}}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#dafe99" stroke-width="2.5"><path d="M2 23 12 6l6 10 5-7 9 16H3z"/><circle cx="26" cy="4" r="2"/></svg>VR Playground</strong><button id="places">Places ⌄</button><button id="enter">Enter VR</button></header>
-<footer><div><small id="label"></small><h1 id="name"></h1></div><p>Drag to look · WASD to walk · M for places<br>Quest · Grip for places · Trigger to teleport</p></footer>
-<dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Choose your current place to return to the start. In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><button id="close">Close</button></dialog>
+<footer><div><small id="label"></small><h1 id="name"></h1></div><p>Drag to look · WASD to walk · M for places<br>VR · Left stick to walk · Right stick to turn<br>Grip for places · Trigger to teleport</p></footer>
+<dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Choose your current place to return to the start. In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><p>Use the left stick to walk around the dock. Push forward to move where you’re facing. Flick the right stick left or right to turn 30°.</p><button id="close">Close</button></dialog>
 <div id="status">Loading landscapes…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js"}}</script>
 <script type="module">
