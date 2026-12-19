@@ -21,7 +21,7 @@ function message(t){
   notice=setTimeout(()=>$('#status').hidden=true,5500)
 }
 function move(x,z){
-  const p=renderer.xr.isPresenting?renderer.xr.getCamera().getWorldPosition(new T.Vector3()):camera.getWorldPosition(new T.Vector3())
+  const p=camera.getWorldPosition(new T.Vector3())
   rig.position.x+=T.MathUtils.clamp(x,-4.35,4.35)-p.x
   rig.position.z+=T.MathUtils.clamp(z,-4.35,4.35)-p.z
   rig.updateMatrixWorld(true)
@@ -53,7 +53,7 @@ function toggle(){
   if(!renderer.xr.isPresenting)return dialog.open?dialog.close():dialog.showModal()
   menu.visible=!menu.visible
   if(menu.visible){
-    const eye=renderer.xr.getCamera(),dir=eye.getWorldDirection(new T.Vector3())
+    const eye=camera,dir=eye.getWorldDirection(new T.Vector3())
     dir.y=0;dir.normalize()
     eye.getWorldPosition(menu.position);menu.position.addScaledVector(dir,1.65)
     menu.rotation.y=Math.atan2(-dir.x,-dir.z);menu.updateMatrixWorld(true)
