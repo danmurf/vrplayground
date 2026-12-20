@@ -26,10 +26,17 @@ dialog p{margin-top:18px;color:#c1d4df}
 #close{text-align:center;border:0;background:transparent}
 #status{position:fixed;top:23%;left:50%;transform:translateX(-50%);background:#132331;padding:14px;border-radius:16px}
 @media(max-width:720px){footer{display:block}footer p{margin-top:16px}strong{font-size:15px}button{padding:10px 12px;font-size:13px}strong svg{display:none}}
+#views:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+#views button{font-size:13px;padding:9px 14px;backdrop-filter:blur(6px)}
+@media(max-width:720px){#views button{font-size:12px;padding:8px 9px}footer:has(#views button) p{display:none}}
+@media(max-height:510px){footer:has(#views button) p,footer:has(#views button) h1,footer:has(#views button) small{display:none}}
+.preview{font-size:12px;letter-spacing:0;font-weight:500;padding:5px 10px;border:1px solid #ffffff63;border-radius:20px;background:#12203375}
+.hint{color:#dddfe7;font-size:12px}
+@media(max-width:720px){strong{flex-direction:column;align-items:start;gap:3px}.preview{background:none;padding:0;border:0}}
 </style>
-<header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#dafe99" stroke-width="2.5"><path d="M2 23 12 6l6 10 5-7 9 16H3z"/><circle cx="26" cy="4" r="2"/></svg>VR Playground</strong><button id="places">Places ⌄</button><button id="enter">Enter VR</button></header>
-<footer><div><small id="label"></small><h1 id="name"></h1></div><p>Drag to look · WASD to walk · Tap ground to move<br>M for places · H to hide controls<br>VR · Left stick to walk · Right stick to turn<br>Grip for places · Trigger to teleport</p></footer>
-<dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Choose your current place to return to the start. Turn around there to find The Hole in the Wall and Balkerne Gate.</p><p>In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><p>Use the left stick to walk. Push forward to move where you’re facing. Flick the right stick left or right to turn 30°.</p><button id="close">Close</button></dialog>
+<header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#dafe99" stroke-width="2.5"><path d="M2 23 12 6l6 10 5-7 9 16H3z"/><circle cx="26" cy="4" r="2"/></svg>VR Playground <span class="preview">Browser preview</span></strong><button id="places">Places ⌄</button><button id="enter">Enter VR</button></header>
+<footer><div><small><span id="label"></span> · VR EXPERIENCE</small><h1 id="name"></h1><nav id="views" aria-label="Terrace views"></nav></div><p><b>Open in your headset and select Enter VR</b><br>Left stick to walk · Right stick to turn<br>Grip for places and views · Trigger to teleport<br><span class="hint">Preview · Drag to look<span id="zoom"> · Scroll to zoom</span> · H to hide</span></p></footer>
+<dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Manhattan at Sunset is an independent reconstruction with no affiliation to the building owners or observation deck operators.</p><p>This browser preview supports dragging to look, WASD to walk and tapping the ground to move. Choose the current place to reset. In Colchester, turn around at the start to find The Hole in the Wall and Balkerne Gate.</p><p>In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><p>Use the left stick to walk. Push forward to move where you’re facing. Flick the right stick left or right to turn 30°.</p><button id="close">Close</button></dialog>
 <div id="status">Loading places…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js"}}</script>
 <script type="module">

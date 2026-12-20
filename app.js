@@ -69,34 +69,84 @@ function walkVR(frame,dt){
   }
   rig.updateMatrixWorld(true)
 }
+function visit(view){
+  menu.visible=false
+  if(renderer.xr.isPresenting){
+    // Turn the world around the tracked head. Keep pitch under headset control.
+    const dir=camera.getWorldDirection(new T.Vector3())
+    rig.rotation.y+=view.yaw-Math.atan2(-dir.x,-dir.z)
+    rig.updateMatrixWorld(true)
+  }else{
+    rig.rotation.y=0
+    camera.rotation.set(view.pitch,view.yaw,0,'YXZ')
+    camera.zoom=1
+    camera.updateProjectionMatrix()
+  }
+  move(view.x,view.z)
+}
 function choose(i){
   if(current!==undefined)scene.remove(worlds[current].root)
   worlds[i]??=places[i].create()
-  renderer.shadowMap.enabled=!!worlds[i].shadows
+  const world=worlds[i]
+  const nav=$('#views')
+  nav.replaceChildren()
+  $('#zoom').hidden=!world.views
+  for(const view of world.views??[]){
+    const button=document.createElement('button')
+    button.textContent=view.name
+    button.onclick=()=>visit(view)
+    nav.append(button)
+  }
+  camera.zoom=1
+  camera.near=world.near??.04
+  camera.far=world.far??160
+  camera.fov=world.fov??70
+  camera.updateProjectionMatrix()
+  clearTimeout(notice)
+  $('#status').hidden=!world.ready
+  if(world.ready){
+    $('#status').textContent='Loading '+places[i].name+'…'
+    world.ready.then(()=>{if(current===i)$('#status').hidden=true}).catch(error=>{
+      console.error(error)
+      if(current===i)message('Could not load the skyline. Please reload the page.')
+    })
+  }
+  renderer.shadowMap.enabled=!!world.shadows
   current=i;scene.add(worlds[i].root);scene.fog=worlds[i].fog
   $('#name').textContent=places[i].name;$('#label').textContent=places[i].location.toUpperCase()
-  menu.visible=false;dialog.close()
-  const {x,z,yaw,pitch}=worlds[i].spawn
-  rig.rotation.y=renderer.xr.isPresenting?yaw:0
-  if(!renderer.xr.isPresenting)camera.rotation.set(pitch,yaw,0,'YXZ')
-  move(x,z)
+  dialog.close()
+  buildMenu(world)
+  visit(world.spawn)
 }
-function panel(text,y,index){
-  const c=document.createElement('canvas');c.width=960;c.height=168
+function panel(text,y,index,x=0){
+  const c=document.createElement('canvas');c.width=x?464:960;c.height=168
   const g=c.getContext('2d')
-  g.fillStyle=index===undefined?'#122538':'#ecf1e4';g.beginPath();g.roundRect(0,0,960,168,32);g.fill()
-  g.fillStyle=index===undefined?'#ddffa7':'#122538';g.font='bold 56px system-ui';g.fillText(text,52,104,856)
+  g.fillStyle=index===undefined?'#122538':'#ecf1e4';g.beginPath();g.roundRect(0,0,c.width,168,32);g.fill()
+  g.fillStyle=index===undefined?'#ddffa7':'#122538';g.font='bold 56px system-ui';g.fillText(text,44,104,c.width-88)
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
-  const m=new T.Mesh(new T.PlaneGeometry(1.2,.21),new T.MeshBasicMaterial({map,transparent:true,fog:false,depthTest:false}))
-  m.position.y=y;m.renderOrder=10;m.userData.index=index;menu.add(m)
+  const m=new T.Mesh(new T.PlaneGeometry(c.width/800,.21),new T.MeshBasicMaterial({map,transparent:true,fog:false,depthTest:false}))
+  m.position.set(x,y,0);m.renderOrder=10;m.userData.index=index;menu.add(m)
 }
-panel('Choose a place',.26)
 places.forEach((p,i)=>{
   const b=document.createElement('button');b.textContent=p.name+'   ·   '+p.location
   b.onclick=()=>choose(i);$('#options').append(b)
-  panel(p.name,i*-.245,i)
 })
-panel('Left stick to walk · Right stick to turn',places.length*-.245)
+function buildMenu(world){
+  menu.clear()
+  if(!world.panels){
+    const rows=Math.ceil((world.views?.length??0)/2)
+    let y=(places.length+rows+1)*.1225
+    panel('Choose a place',y)
+    places.forEach((place,i)=>panel(place.name,y-=.245,i))
+    panel(rows?'Terrace views':'Left stick to walk · Right stick to turn',y-=.245)
+    world.views?.forEach((view,i)=>{
+      if(i%2===0)y-=.245
+      panel(view.name,y,places.length+i,i%2?.31:-.31)
+    })
+    world.panels=menu.children.slice()
+  }
+  menu.add(...world.panels)
+}
 function toggle(){
   if(!renderer.xr.isPresenting)return dialog.open?dialog.close():dialog.showModal()
   menu.visible=!menu.visible
@@ -117,6 +167,12 @@ onkeydown=e=>{
 onkeyup=e=>keys.delete(e.code)
 onblur=()=>keys.clear()
 const canvas=renderer.domElement
+canvas.onwheel=e=>{
+  if(!worlds[current].views||renderer.xr.isPresenting||dialog.open)return
+  e.preventDefault()
+  camera.zoom=T.MathUtils.clamp(camera.zoom*Math.exp(-e.deltaY*.0015),1,3.5)
+  camera.updateProjectionMatrix()
+}
 let press
 canvas.onpointerdown=e=>{
   press={x:e.clientX,y:e.clientY}
@@ -165,14 +221,17 @@ const hands=[0,1].map(i=>{
   hand.addEventListener('squeezestart',toggle)
   hand.addEventListener('select',()=>{
     const target=aim()
-    if(typeof target==='number')choose(target)
+    if(typeof target==='number'){
+      if(target<places.length)choose(target)
+      else visit(worlds[current].views[target-places.length])
+    }
     else if(target)move(target.x,target.z)
   })
   return {hand,aim,dot}
 })
 $('#enter').onclick=async()=>{
   try{
-    if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr'))return message('Open this page in your Quest browser to enter VR.')
+    if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr'))return message('You’re viewing a preview. Open the HTTPS site in your headset browser to enter VR.')
     dialog.close()
     active=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']})
     active.addEventListener('end',()=>{
@@ -184,7 +243,7 @@ $('#enter').onclick=async()=>{
     rig.rotation.y=yaw
   }catch(e){if(active)await active.end();message('Could not enter VR. Check headset permissions and try again.')}
 }
-choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)));$('#status').hidden=true
+choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)))
 let last=0
 renderer.setAnimationLoop((t,frame)=>{
   const dt=T.MathUtils.clamp((t-last)/1000,0,.05);last=t

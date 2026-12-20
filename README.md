@@ -1,17 +1,34 @@
 # VR Playground
 
+Built for VR. Open the secure site in your headset and choose **Enter VR**. Desktop and phone browsers provide a preview.
+
+## Manhattan at Sunset
+
+Open [Manhattan at Sunset](https://danmurf.github.io/vrplayground/#manhattan) or select **Manhattan at Sunset** in Places. Look south towards the Empire State Building, cross to the other side for Central Park, or walk to either end for river views. Squeeze a grip and point at one of the four terrace views, then pull the trigger to jump there. The same shortcuts are available in the browser preview. Scroll to zoom on desktop. The binocular stands are scenery.
+
+This is an independent interpretation of the view from the upper observation terrace at 30 Rockefeller Plaza. It has no affiliation with the building owners or observation deck operators.
+
+The scene uses a metre scale, with the upper terrace about 60 by 8 m. Surveyed Midtown geometry is combined with selected newer towers, simplified building footprints farther away and illustrative development across the rivers. The park layout, deck fittings, bridge structures, some tower profiles and the New Jersey shoreline are approximations. Facades, lighting and sky are procedural. The surveys are from different dates, so the scene does not represent any single date.
+
+- [NYC DoITT 3D Building Model](https://github.com/rolyatmax/nyc-buildings/tree/master/models) supplies the nearby roof and wall surfaces.
+- [NYC Open Data Building Footprints](https://data.cityofnewyork.us/City-Government/Building-Footprints/5zhs-2jue) via [Manhattan 3D](https://github.com/anchitjaincfa/manhattan-3d) supplies the additional Manhattan building outlines and roof heights.
+- [NYC borough boundaries](https://github.com/dwillis/nyc-maps/blob/master/boroughs.geojson) supply the island outlines and city shorelines.
+- The terrace uses the Poly Haven concrete pavers also used in Colchester. See [skyline build instructions](manhattan/tools/README.md) for the data pipeline.
+
+## Colchester
+
 [Walk around Jumbo Water Tower in Colchester](https://danmurf.github.io/vrplayground/#jumbo)
 
 Start on the approach from Balkerne Gate, with the Mercury Theatre on your right. Walk towards the tower, go through the open west gate and look up between the arches. You can circle the tower on all four sides. The information stand is beside the south lawn.
 
 Turn around at the starting point and follow the brick paving west for about 20 metres to **The Hole in the Wall**. You can walk into the beer garden, through the surviving arch of **Balkerne Gate** and back towards Jumbo. To see the three gables of the **Mercury Theatre**, follow the road south between the theatre and the tower.
 
-- **Desktop** — Drag to look, use WASD to walk and hold Shift to move faster. Click clear ground to teleport in Colchester. H hides or restores the overlay.
-- **Touch** — Drag to look and tap clear ground to move in Colchester.
+- **Desktop** — Drag to look, use WASD to walk and hold Shift to move faster. Click clear ground to teleport in either scene. H hides or restores the overlay.
+- **Touch** — Drag to look and tap clear ground to move in either scene.
 - **Quest** — Open the link in the headset browser and select **Enter VR**. Walk with the left stick, turn 30° with the right stick, or point at clear ground and pull the trigger. Squeeze a grip to open Places.
 - **Reset** — Choose the current place again in Places (M on desktop).
 
-## About the reconstruction
+## About the Jumbo reconstruction
 
 One world unit is one metre. Jumbo is a ground-level architectural reconstruction. The tower, trees and nearby streets are modelled in Three.js. The surrounding buildings, landscaping and distances are approximate. The scene combines a leafy season with the modern theatre frontage. The west and south gates are deliberately open, and temporary work fencing is omitted. The tower staircase, roof, pub and theatre interiors are inaccessible. Posters, menus and information boards use original artwork and illustrative text. They do not show current events or opening hours.
 
@@ -35,4 +52,4 @@ The WebP maps in `jumbo/maps` are converted from [Poly Haven CC0 assets](https:/
 
 ## Local preview
 
-Serve the directory with `python3 -m http.server 8000` and open [the local scene](http://localhost:8000/#jumbo). Three.js loads from jsDelivr. WebXR requires a secure context such as the published HTTPS site.
+Serve the directory with `python3 -m http.server 3000` and open [the local scene](http://localhost:3000/#jumbo). Three.js loads from jsDelivr. WebXR requires a secure context such as the published HTTPS site.
