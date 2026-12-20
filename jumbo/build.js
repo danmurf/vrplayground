@@ -6,7 +6,7 @@ import * as T from 'three'
 export function builder(root,areas){
   let seed=1883
   const random=()=> (seed=seed*16807%2147483647)/2147483647
-  const contact=groundShade()
+  const contact=groundShade(areas)
   const manager=new T.LoadingManager()
   let loaded=false
   manager.onLoad=()=>loaded=true
@@ -71,7 +71,9 @@ export function builder(root,areas){
       p.applyMatrix4(frame);n.transformDirection(frame)
       batch.position.push(p.x,p.y,p.z)
       batch.normal.push(n.x,n.y,n.z)
-      batch.color.push(c.r,c.g,c.b)
+      const tintAtVertex=geo.attributes.color
+      if(tintAtVertex)batch.color.push(c.r*tintAtVertex.getX(i),c.g*tintAtVertex.getY(i),c.b*tintAtVertex.getZ(i))
+      else batch.color.push(c.r,c.g,c.b)
     }
     const indices=geo.index?.array
     for(let i=0;i<(indices?.length??position.count);i++)batch.index.push(start+(indices?indices[i]:i))
@@ -95,8 +97,8 @@ export function builder(root,areas){
     const geo=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false})
     add(geo,m,tint,x,y,z-depth/2)
   }
-  function block(x,z,w,d){
-    contact.stamp(frame,x,z,w,d)
+  function block(x,z,w,d,shadow=true){
+    if(shadow)contact.stamp(frame,x,z,w,d)
     const inv=frame.clone().invert().elements
     // Circular clearance lets the walker round the staircase pier.
     blocks.push((a,b)=>{
@@ -113,7 +115,7 @@ export function builder(root,areas){
       for(const attr of ['position','normal','color','uv'])
         geo.setAttribute(attr,new T.Float32BufferAttribute(b[attr],attr==='uv'?2:3))
       geo.setIndex(b.index)
-      if(!material.alphaTest)shade(material,contact.map,mat.stone.map)
+      if(!material.alphaTest)shade(material,contact,mat.stone.map)
       const mesh=new T.Mesh(geo,material)
       mesh.castShadow=!material.transparent
       mesh.receiveShadow=true
@@ -123,6 +125,7 @@ export function builder(root,areas){
   }
   function finish(){
     flush()
+    contact.bake()
     batches.clear()
     return (x,z)=>areas.some(({bounds:[west,north,east,south]})=>
       x>=west&&x<=east&&z>=north&&z<=south)&&!blocks.some(test=>test(x,z))

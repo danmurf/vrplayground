@@ -2,6 +2,7 @@ import * as T from 'three'
 import {builder} from './build.js'
 import {tower} from './tower.js'
 import {streets} from './streets.js'
+import {planting} from './trees.js'
 import {gardens} from './gardens.js'
 import {theatre} from './theatre.js'
 import {balkerneGate} from './gate.js'
@@ -28,6 +29,7 @@ export function jumbo(){
   sun.shadow.needsUpdate=true
   root.add(sun,sun.target,new T.HemisphereLight(0xd8e8ff,0xffdec2,1.45))
   const b=builder(root,areas)
+  Object.assign(b,planting(b))
   const sky=new T.Mesh(new T.SphereGeometry(122,48,32),
     new T.MeshBasicMaterial({map:b.texture('sky'),side:T.BackSide,depthWrite:false,fog:false}))
   sky.rotation.y=-3.02

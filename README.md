@@ -4,6 +4,8 @@
 
 Start on the approach from Balkerne Gate, with the Mercury Theatre on your right. Walk towards the tower, go through the open west gate and look up between the arches. You can circle the tower on all four sides. The information stand is beside the south lawn.
 
+Turn around at the starting point and follow the brick paving west for about 20 metres to **The Hole in the Wall**. You can walk into the beer garden, through the surviving arch of **Balkerne Gate** and back towards Jumbo. To see the three gables of the **Mercury Theatre**, follow the road south between the theatre and the tower.
+
 - **Desktop** — Drag to look, use WASD to walk and hold Shift to move faster. Click clear ground to teleport in Colchester. H hides or restores the overlay.
 - **Touch** — Drag to look and tap clear ground to move in Colchester.
 - **Quest** — Open the link in the headset browser and select **Enter VR**. Walk with the left stick, turn 30° with the right stick, or point at clear ground and pull the trigger. Squeeze a grip to open Places.
@@ -11,13 +13,21 @@ Start on the approach from Balkerne Gate, with the Mercury Theatre on your right
 
 ## About the reconstruction
 
-One world unit is one metre. Jumbo is a ground-level architectural reconstruction. The tower, trees and nearby streets are modelled in Three.js. The surrounding buildings, landscaping and distances are approximate. The scene combines a leafy season with the modern theatre frontage. The west and south gates are deliberately open, and temporary work fencing is omitted. The interior staircase and roof are inaccessible.
+One world unit is one metre. Jumbo is a ground-level architectural reconstruction. The tower, trees and nearby streets are modelled in Three.js. The surrounding buildings, landscaping and distances are approximate. The scene combines a leafy season with the modern theatre frontage. The west and south gates are deliberately open, and temporary work fencing is omitted. The tower staircase, roof, pub and theatre interiors are inaccessible. Posters, menus and information boards use original artwork and illustrative text. They do not show current events or opening hours.
 
 - [North Essex Heritage’s history of Jumbo](https://jumbo.org.uk/jumbos-history/) gives a height of 40.05 m, the 1883 opening date, brick count and capacity. The model uses 40.05 m to the tip of the vane.
 - [Historic England’s Grade II* listing](https://historicengland.org.uk/listing/the-list/list-entry/1123669) describes the approximately 70 ft arches, plinths, service pier, blind and open windows, corbels and roof. The model uses a 21.34 m arch crown.
 - The [2014 property description](https://uniquepropertybulletin.org/unique-property-bulletin-22-june-2014/) gives about 280 m² at tank level. A square of that area suggests a width of about 16.7 m. Other proportions are visual estimates.
 - [Aerial photograph published by Time Out](https://media.timeout.com/images/106224007/image.jpg), [Visit Colchester](https://www.visitcolchester.com/blog/post/celebrate-colchesters-elephant-history-on-elephant-day/), [CSES photography](https://cses.org.uk/education/275-centenary-photo-competition-winners-announced) and [British Listed Buildings](https://gb.britishlistedbuildings.co.uk/101123669-municipal-water-tower-jumbo-colchester-castle-ward/maps) informed the elevations, ironwork and views up through the tower.
 - [Mercury Theatre heritage assessment](https://colchesterheritage.co.uk/api/LibraryLinkWebServiceProxy/FetchResource/4243/full_4243.pdf#page=21) (pp. 21–31), the [theatre’s visitor guide](https://www.mercurytheatre.co.uk/wp-content/uploads/2024/11/MERCURY-GENERAL-SOCIAL-STORY.pdf#page=2), [satellite view](https://www.google.com/maps/@51.88945,0.8950,19z/data=!3m1!1e3) and [Street View on Balkerne Gate](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.8896501,0.8945952&heading=119&pitch=17) informed the surroundings. No map tiles or Street View photographs are distributed with the scene.
+
+The second pass used the March 2026 Street View panoramas of [the pub and arch](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.8896392,0.8941467&heading=276&pitch=6), [the Mercury entrance](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.8896501,0.8945952&heading=216&pitch=6), [the corner](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.8895353,0.8948202&heading=224&pitch=8) and [the gabled side](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=51.8893049,0.8949577&heading=266&pitch=16). These informed the rooflines, windows, planting, signs and street furniture.
+
+## Extending the walk
+
+Jumbo is the origin, with +X east, +Z south and +Y up. For a neighbouring street, add a builder in `jumbo/` and a touching or overlapping entry in the `areas` array in `jumbo/index.js`. Each entry specifies bounds in metres in the order west, north, east, south. Use `block(x,z,width,depth)` for obstacles. The builders share materials, collision checks and a ground shadow map. Each area is batched separately so the renderer can skip geometry outside the view. Check the ground coverage, directional shadow bounds and camera range when increasing the site extent.
+
+Use `worlds.js` for separate destinations with their own starting points. The desktop and VR menus both read that list.
 
 ## Materials
 

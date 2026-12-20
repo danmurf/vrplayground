@@ -9,9 +9,9 @@ export function theatre(b){
     g.fillStyle='white';g.font='900 150px Arial'
     g.fillText('MERCURY',512,100,990)
   },true)
-  function name(x,y,z,w){
+  function name(x,y,z,w,ink=white){
     panel(letters,0x151c22,x+.039,y-.042,z,w,w*.176)
-    panel(letters,white,x,y,z+.047,w,w*.176)
+    panel(letters,ink,x,y,z+.047,w,w*.176)
   }
   // Recessed foyer with overhead lights, staircase, bar and layered glazing.
   function screen(x,y,z,w,h,count,frame){
@@ -41,7 +41,22 @@ export function theatre(b){
   // The frontage and the two side walls meet in a wedge, not a cuboid.
   local(-42,7,Math.PI-.415,()=>{
     block(-.8,-4.5,37.65,9)
-    box(brick,0xb69e8d,0,4,-10,37,8,5)
+    box(brick,0xb69e8d,0,4,-10,36,8,5)
+    block(0,-10.74,36,3.52)
+    // The glazed return faces Balkerne Gate. End the mullions on a brick pier.
+    local(18,-3.78,Math.PI/2,()=>{
+      screen(0,5.65,0,7.56,3.63,6,silver)
+      screen(0,1.68,0,7.56,3.28,5,dark)
+      box(plain,silver,0,3.57,.02,7.64,.52,.29)
+      box(plain,silver,0,7.66,.04,7.81,.24,.56)
+      box(plain,dark,0,.09,.025,7.64,.2,.17)
+      box(brick,0xe3c5af,3.83,3.93,0,.65,8,.41)
+      box(plain,silver,3.83,7.99,0,.8,.09,.54)
+      for(const x of [-3.74,3.45])box(plain,silver,x,3.77,.01,.14,7.55,.19)
+      for(const y of [1.05,1.48])for(let j=0;j<30;j++){
+        box(plain,white,-3.65+j*.23,y,.04,.058,.057,.012)
+      }
+    })
     for(const y of [0,3.48,7.55])box(plain,0xc2beb5,5,y,-3.64,26,.23,7.65)
     box(wood,0xe0b997,4,4.96,-7.29,26,2.89,.2)
     for(let i=0;i<13;i++){
@@ -50,7 +65,21 @@ export function theatre(b){
       for(const y of [3.17,7.14])box(plain,0xffedbf,x,y,-1.32,1.31,.08,.15)
       for(let j=0;j<3;j++)box(wood,0xf4dac3,x,4.1+j*.68,-7.1,1.9,.041,.12)
     }
-    for(let j=0;j<20;j++)box(wood,0xe5d3ba,-4+j*.29,.13+j*.17,-3.2,.32,.12,1.8)
+    for(let j=0;j<20;j++){
+      const x=-4+j*.29,y=.13+j*.17
+      box(wood,0xe5d3ba,x,y,-3.2,.32,.12,1.8)
+      if(j%2===0)rod(plain,silver,[x,y,-2.33],[x,y+.97,-2.33],.021)
+    }
+    rod(plain,silver,[-4,1.1,-2.33],[1.51,4.33,-2.33],.034)
+    // Handrail inside the upper foyer, downlights and café pendants.
+    rod(plain,dark,[-9.7,4.61,-.65],[17.88,4.61,-.65],.033)
+    for(let j=0;j<22;j++)box(plain,silver,-9.54+j*1.28,4.1,-.65,.032,1.03,.032)
+    for(let j=0;j<6;j++){
+      const x=3.5+j*2.49
+      rod(plain,dark,[x,3.46,-2.84],[x,2.38,-2.84],.012)
+      rod(plain,0xdba760,[x,2.18,-2.84],[x,2.41,-2.84],.27,.32,12)
+      rod(plain,0xffedba,[x,2.14,-2.84],[x,2.18,-2.84],.25,1,12)
+    }
     box(wood,white,13,.54,-2.91,8,1.12,1.12)
     box(plain,dark,13,1.14,-2.91,8.23,.09,1.32)
     for(let i=0;i<8;i++){
@@ -69,6 +98,11 @@ export function theatre(b){
     for(const x of [4.2,13.8])rod(plain,dark,[x,3,1.03],[x,3.73,.08],.024)
     box(brick,0xd9c1ba,-6.28,1.58,-.12,7.08,3.3,.28)
     box(plain,silver,-6.28,3.48,0,7.08,.73,.31,0,.057)
+    for(let j=0;j<5;j++){
+      const x=-8.95+j*1.54
+      rod(plain,dark,[x,2.81,.02],[x,2.81,.39],.021)
+      box(plain,dark,x,2.78,.4,.29,.094,.13)
+    }
     box(buff,0xffe3bc,-14.73,4.61,-.19,9.87,9.35,.31)
     box(plain,silver,-14.73,9.31,-.19,9.99,.12,.56)
     bay(-16.31,4.58,5)
@@ -100,7 +134,7 @@ export function theatre(b){
     box(buff,0xffe7bf,-6.5,4.61,-.215,13,9.35,.29)
     box(plain,silver,-6.5,9.31,-.18,13.12,.12,.56)
     for(const x of [-2.56,-6.26,-9.96])bay(x,3.27,3)
-    doors(-6.26);name(-6.26,8.52,.045,5.15)
+    doors(-6.26);name(-6.26,8.52,.045,5.15,0x1b2226)
     box(plain,dark,-12.37,1.26,-.04,.98,2.65,.19)
     for(let i=0;i<10;i++)box(plain,0x4c5150,-12.37,1.75+i*.051,.062,.65,.027,.04)
     for(let i=0;i<3;i++){
@@ -118,6 +152,12 @@ export function theatre(b){
         box(plain,0xbdbbb2,x+s*3.66,8.46,0,1.1,.28,2.25)
         box(brick,0xc78674,x+s*1.76,7.13,.03,2.99,.13,.13,0,s*.5)
         box(wood,0xbba696,x+s*3.59,4.09,0,8.22,1.02,.11,0,Math.PI/2)
+        for(let j=0;j<9;j++)for(const [y,h] of [[2.48,5.02],[7.28,1.77]]){
+          box(wood,j%3?0xffe2c4:0xd0c0a8,x+s*(3.14+j*.11),y,.08,.066,h,.076)
+        }
+        for(const dx of [-.49,.49])box(plain,silver,x+s*3.59+dx,5.7,.14,.052,1.43,.074)
+        box(plain,silver,x+s*.51,3.69,.12,.074,5.65,.13)
+        rod(plain,0x646962,[x+s*3.94,.12,.23],[x+s*3.94,8.38,.23],.056)
         box(glass,0x334145,x+s*3.59,5.69,.085,.98,1.38,.11)
         box(plain,silver,x+s*4.13,4.13,.12,.15,8.36,.17)
       }
@@ -130,6 +170,8 @@ export function theatre(b){
       block(x,1.58,.105,.105)
     }
   })
+  box(brick,0xc19781,-54,3.89,15.1,11,7.9,7.35)
+  block(-54,15.1,11,7.35)
   box(stone,0x746f64,-44,8.13,28,18,10,19,.34)
   box(plain,0x5a5a55,-44,13.2,28,18.4,.27,19.4,.34)
   box(brick,0xc19781,-52,4,36,15,8.1,35)

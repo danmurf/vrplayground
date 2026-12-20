@@ -1,13 +1,11 @@
 import {plaza} from './plaza.js'
 import * as T from 'three'
-
-import {planting} from './trees.js'
+import {lawn} from './trees.js'
 
 const pi=Math.PI,black=0x242729
 export function gardens(b){
   const {box,rod,block,local,random,mat:{bark,plain,grass},panel}=b
-  const {leaves,tree}=planting(b)
-  b.leaves=leaves
+  const {leaves,tree}=b
   plaza(b,leaves)
   for(const args of [[-6.8,14,13,5.1],[6.6,19,12,5],[8,13,10,3],[-10,34,11,4.8],
     [6,40,14,4.3],[-8,45,11,4],[-60,21,16,6],[-65,11,17,6],[-71,28,14,6],
@@ -15,21 +13,33 @@ export function gardens(b){
     [-86,14,12,5],[-71,8,13,4.6],[13,53,13,5],[-68,41,17,7]])tree(...args)
   function hedge(x,z,w,d){
     block(x,z,w,d)
-    box(grass,0x679036,x,.5,z,w,1.1,d)
-    for(let i=0;i<(w+d)*8;i++)panel(leaves,0x789944,x+(random()-.5)*w,.65+random()*.45,
-      z+(random()-.5)*d,1.4,1.27,random()*6,random()*2,random()*3)
+    box(grass,0x506c36,x,.4,z,w-.1,.9,d-.1)
+    for(let i=0;i<(w+d)*22;i++)panel(leaves,0x98ae74,x+(random()-.5)*w,.39+random()*.46,
+      z+(random()-.5)*d,1.16,.98,random()*6,random()*1.45,random()*1.5-.75)
   }
   for(let i=-4;i<=1;i++)hedge(i*12-6.5,-16.48,5,.88)
   hedge(8.5,32,1,16)
+  // Planted island beside the turn towards Church Street.
+  box(b.mat.stone,0xddd5c3,-8.8,.007,39,4.63,.114,17.7)
+  box(grass,0xe2d9a9,-8.8,.063,39,4.38,.056,17.45)
+  hedge(-7.19,39,.85,16.6)
+  for(let i=0;i<=10;i++){
+    const z=30.88+i*1.59
+    box(b.mat.wood,0xb6a489,-10.76,.47,z,.13,.93,.13)
+    if(i<10)box(b.mat.wood,0xc2b9a9,-10.76,.72,z+.795,.091,.14,1.6)
+  }
+  block(-10.76,38.83,.13,16.04)
   // Triangular Corten beds across the theatre forecourt.
   for(let i=0;i<4;i++){
     const x=-39+i*4.1,z=-1.55+i*1.37
     local(x,z,.52,()=>{
       block(0,0,2.7,2.7)
+      const soil=new T.CircleGeometry(1.51,3,Math.PI/2).rotateX(-pi/2)
+      b.add(soil,b.mat.bark,0x503422,0,.71,0)
       for(let j=0;j<3;j++)local(0,0,j*2*pi/3,()=>{
         box(b.mat.iron,0xdfb19a,0,.38,.78,2.74,.84,.07)
         box(plain,0x88523b,0,.81,.75,2.65,.035,.14)
-        for(let k=0;k<7;k++)panel(leaves,0x9aa770,(random()-.5)*2,.73,random()*.7,.68,.5,random()*pi,random()*pi)
+        for(let k=0;k<25;k++)panel(leaves,0xbec788,(random()-.5)*2,.81,random()*.7,.79,.62,random()*pi,random()*1.4)
       })
     })
     tree(x,z,5.6+random()*1.36,1.07,true)
@@ -51,15 +61,20 @@ export function gardens(b){
     local(x,z,angle,()=>{
       block(0,0,1.94,.62)
       for(const s of [-.72,.72]){
-        box(plain,black,s,.26,0,.073,.57,.53)
-        box(plain,black,s,.66,-.26,.064,.76,.056)
+        for(const z of [-.21,.21])box(plain,black,s,.2,z,.065,.53,.072,0,0,z*.54)
+        box(plain,black,s,.49,0,.081,.072,.57)
+        box(plain,black,s,.73,-.26,.064,.63,.056,0,0,-.13)
+        rod(plain,black,[s,.51,.19],[s,.78,.17],.029)
+        rod(plain,black,[s,.78,.17],[s,.78,-.24],.035)
       }
       for(let i=0;i<5;i++){
-        box(plain,0x976544,0,.55,i*.11-.22,1.94,.06,.098)
-        box(plain,0x976544,0,.66+i*.092,-.26,1.94,.083,.051)
+        box(b.mat.wood,0xe2b189,0,.55,i*.11-.22,1.94,.06,.098)
+        box(b.mat.wood,0xe2b189,0,.66+i*.092,-.206-i*.012,1.94,.083,.051,0,0,-.13)
+        for(const s of [-.72,.72])rod(plain,black,[s,.576,i*.11-.22],[s,.584,i*.11-.22],.011)
       }
     })
   }
+  lawn(b)
   // The odd leaf settles along the kerbs and beneath the trees.
   const fallen=new T.CircleGeometry(1,6)
   for(const [x,z] of [[-30,-12],[-38,-2],[-6,13],[-23,-12],[-14,1],[-14,13]]){

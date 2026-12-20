@@ -45,8 +45,7 @@ export function plaza(b,leaves){
 
   // Café seating outside the Mercury.
   local(-42,7,-.415,()=>{
-    for(let j=0;j<4;j++){
-      const x=j*2.56-13
+    for(const x of [-16.1,-13.45,-5.8,-3.25]){
       block(x,-1.6,2,1.44)
       box(plain,0x222628,x,.38,-1.6,.11,.86,.11)
       box(plain,0x916a44,x,.79,-1.6,.83,.065,.83)
@@ -60,10 +59,10 @@ export function plaza(b,leaves){
         box(plain,0x997454,u+.21*s,.87,-1.6,.048,.23,.49)
       }
     }
-    for(const x of [-2,10]){
+    for(const x of [.54,10]){
       block(x,-1,4,.91)
       for(let i=0;i<6;i++)box(b.mat.wood,0xfff0cc,x,.06+i*.128,-1,4,.12,.92)
-      for(let i=0;i<22;i++)b.panel(leaves,0x9cbd78,x-1.9+i*.18,.78,-1,.96,.97,i,1.24)
+      for(let i=0;i<65;i++)b.panel(leaves,0xadc485,x-1.9+i*.059,.79,-1+Math.sin(i)*.21,.82,.93,i,.72)
     }
   })
 }
