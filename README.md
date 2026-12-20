@@ -2,6 +2,18 @@
 
 Built for VR. Open the secure site in your headset and choose **Enter VR**. Desktop and phone browsers provide a preview.
 
+## Walk the Plank
+
+Open [Walk the Plank](https://danmurf.github.io/vrplayground/#plank) or choose it in Places. This fictional rooftop challenge uses the Manhattan at Sunset skyline from a nearby building, about 130 m above West 49th Street. The four-metre plank, street layout, animated traffic and rooftop equipment are illustrative.
+
+Stay seated or stand still in a clear play space. Use the controls for the whole walk. There is no need for a physical plank. The game limits virtual steps to the plank and roof, while headset movement stays free.
+
+- **Quest** — Use the left stick to walk. At the tip, pull the trigger to photograph the intersection. Squeeze a grip and select **Return to roof** to see your print beside the railing.
+- **Desktop** — Use WASD and drag to look. Press Space at the tip to take a photo and R to return.
+- **Touch** — Drag to look down and tap the board to move along it. Choose **Take photo**, then **Return to roof**.
+
+The camera points down at the street. Time the shutter to catch a yellow cab. The latest print lasts until the page reloads. Audio starts after interaction.
+
 ## Manhattan at Sunset
 
 Open [Manhattan at Sunset](https://danmurf.github.io/vrplayground/#manhattan) or select **Manhattan at Sunset** in Places. Look south towards the Empire State Building, cross to the other side for Central Park, or walk to either end for river views. Squeeze a grip and point at one of the four terrace views, then pull the trigger to jump there. The same shortcuts are available in the browser preview. Scroll to zoom on desktop. The binocular stands are scenery.
@@ -23,7 +35,7 @@ Start on the approach from Balkerne Gate, with the Mercury Theatre on your right
 
 Turn around at the starting point and follow the brick paving west for about 20 metres to **The Hole in the Wall**. You can walk into the beer garden, through the surviving arch of **Balkerne Gate** and back towards Jumbo. To see the three gables of the **Mercury Theatre**, follow the road south between the theatre and the tower.
 
-- **Desktop** — Drag to look, use WASD to walk and hold Shift to move faster. Click clear ground to teleport in either scene. H hides or restores the overlay.
+- **Desktop** — Drag to look, use WASD to walk and hold Shift to move faster. Click clear ground to teleport. H hides or restores the overlay.
 - **Touch** — Drag to look and tap clear ground to move in either scene.
 - **Quest** — Open the link in the headset browser and select **Enter VR**. Walk with the left stick, turn 30° with the right stick, or point at clear ground and pull the trigger. Squeeze a grip to open Places.
 - **Reset** — Choose the current place again in Places (M on desktop).

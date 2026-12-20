@@ -23,7 +23,7 @@ vec3 haze(vec3 rgb,vec3 dir,float dist){
 }
 `
 
-export function atmosphere(root){
+export function atmosphere(root,waterDepth=275){
   let seed=6471
   const data=Uint8Array.from({length:256*256},()=>{
     seed=Math.imul(seed,1664525)+1013904223|0
@@ -35,7 +35,7 @@ export function atmosphere(root){
   noiseMap.minFilter=T.LinearMipmapLinearFilter
   noiseMap.generateMipmaps=true
   noiseMap.needsUpdate=true
-  const uniforms={noiseMap:{value:noiseMap},time:{value:0}}
+  const uniforms={waterDepth:{value:waterDepth},noiseMap:{value:noiseMap},time:{value:0}}
   const material=new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:`
     varying vec3 world;
@@ -45,7 +45,7 @@ export function atmosphere(root){
       gl_Position.z=gl_Position.w;
     }`,
     fragmentShader:common+`
-    uniform float time;
+    uniform float time,waterDepth;
     float cloud(vec2 p){
       return noise(p)*.41+noise(p*2.08)*.255+noise(p*4.14)*.165+
              noise(p*8.15)*.094+noise(p*16.3)*.05+noise(p*32.7)*.026;
@@ -67,7 +67,7 @@ export function atmosphere(root){
       sky=mix(sky,vec3(1.,1.,.97),1.-smoothstep(.010,.011,a));
       if(d.y<0.){
         // Water plane extends past the islands to the misty horizon.
-        vec2 q=d.xz*(-275./d.y);
+        vec2 q=d.xz*(-waterDepth/d.y);
         float ripples=noise(q*.075+time*.22)*.67+noise(q*.029-time*.15)*.33;
         vec3 water=mix(vec3(.24,.365,.5),vec3(.92,.679,.557),exp(d.y*12.));
         water+=vec3(1.,.65,.25)*pow(max(dot(normalize(d.xz),normalize(sun.xz)),0.),180.)*ripples;

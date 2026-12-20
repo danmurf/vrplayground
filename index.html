@@ -33,10 +33,17 @@ dialog p{margin-top:18px;color:#c1d4df}
 .preview{font-size:12px;letter-spacing:0;font-weight:500;padding:5px 10px;border:1px solid #ffffff63;border-radius:20px;background:#12203375}
 .hint{color:#dddfe7;font-size:12px}
 @media(max-width:720px){strong{flex-direction:column;align-items:start;gap:3px}.preview{background:none;padding:0;border:0}}
+#photo{position:fixed;top:19%;left:50%;transform:translateX(-50%);background:#ffcb57;color:#172534}
+#guide{max-width:350px;margin-top:9px}
+.touch-guide,.hide-ui #photo{display:none}
+@media(pointer:coarse){.touch-guide{display:inline}.stick-guide{display:none}}
+@media(max-height:510px){#guide{display:none}}
+@media(max-width:720px){#guide{font-size:12px}#photo{top:17%}}
 </style>
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#dafe99" stroke-width="2.5"><path d="M2 23 12 6l6 10 5-7 9 16H3z"/><circle cx="26" cy="4" r="2"/></svg>VR Playground <span class="preview">Browser preview</span></strong><button id="places">Places ⌄</button><button id="enter">Enter VR</button></header>
-<footer><div><small><span id="label"></span> · VR EXPERIENCE</small><h1 id="name"></h1><nav id="views" aria-label="Terrace views"></nav></div><p><b>Open in your headset and select Enter VR</b><br>Left stick to walk · Right stick to turn<br>Grip for places and views · Trigger to teleport<br><span class="hint">Preview · Drag to look<span id="zoom"> · Scroll to zoom</span> · H to hide</span></p></footer>
+<footer><div><small><span id="label"></span> · VR EXPERIENCE</small><h1 id="name"></h1><nav id="views" aria-label="Terrace views"></nav></div><div id="guide" hidden><b>Photograph the street from the tip</b><br><span class="stick-guide">Use the stick or WASD to walk · Drag to look<br>Trigger or Space to shoot · Grip for menu · R to return</span><span class="touch-guide">Drag to look · Tap the plank to move</span></div><p id="normal"><b>Open in your headset and select Enter VR</b><br>Left stick to walk · Right stick to turn<br>Grip for places and views · Trigger to teleport<br><span class="hint">Preview · Drag to look<span id="zoom"> · Scroll to zoom</span> · H to hide</span></p></footer>
 <dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Manhattan at Sunset is an independent reconstruction with no affiliation to the building owners or observation deck operators.</p><p>This browser preview supports dragging to look, WASD to walk and tapping the ground to move. Choose the current place to reset. In Colchester, turn around at the start to find The Hole in the Wall and Balkerne Gate.</p><p>In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><p>Use the left stick to walk. Push forward to move where you’re facing. Flick the right stick left or right to turn 30°.</p><button id="close">Close</button></dialog>
+<button id="photo" hidden>Take photo</button>
 <div id="status">Loading places…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js"}}</script>
 <script type="module">

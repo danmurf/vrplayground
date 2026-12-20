@@ -7,6 +7,7 @@ import json
 import math
 import random
 import struct
+import sys
 from itertools import pairwise
 from pathlib import Path
 
@@ -16,6 +17,7 @@ import pyproj
 import shapely as shp
 from PIL import Image
 
+plank = "--plank" in sys.argv
 pr = pyproj.Transformer.from_crs(4326, 2263, always_xy=True)
 O = pr.transform(-73.979, 40.7591)
 a = math.radians(28.92)
@@ -332,14 +334,20 @@ packed = np.clip(depth * 10, 0, 65535).astype("uint16")
 Image.fromarray(np.stack((packed >> 8, packed & 255, packed * 0), axis=-1).astype("uint8")).save(
     out / "shade.png"
 )
-# Keep geometry visible from either side of the terrace and along its length.
+# Export the two destinations separately to keep headset downloads small.
 visible = np.zeros(len(tri) + 1, bool)
-for eye in [-30, -15, 0, 15, 30]:
-    for ez in [-4, 4]:
+if plank:
+    # Keep nearby geometry intact for parallax when leaning over the board.
+    visible[:-1] = ((x - 77)**2 + (z - 55)**2).min(1) < 240**2
+    xs, zs, height = [72, 76, 77, 78, 82], [50, 55, 61], 150.7
+else:
+    xs, zs, height = [-30, -15, 0, 15, 30], [-4, 4], 277
+for eye in xs:
+    for ez in zs:
         for dx, dz, dy in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, -1)]:
-            d = (x - eye) * dx + (z - ez) * dz + (y - 277) * dy
+            d = (x - eye) * dx + (z - ez) * dz + (y - height) * dy
             a = (x - eye) * dz - (z - ez) * dx if dy == 0 else x - eye
-            b = y - 277 if dy == 0 else z - ez
+            b = y - height if dy == 0 else z - ez
             mask = (
                 (d.min(1) > 0.1) & (np.min(abs(a) - d * 1.1, 1) < 0) & (np.min(abs(b) - d * 1.1, 1) < 0)
             )
@@ -364,5 +372,5 @@ order = np.lexsort(
         np.floor(np.log2(np.maximum(1, np.linalg.norm(v[:, 0, :2], axis=1)))),
     )
 )
-with gzip.GzipFile(out / "city.bin.gz", "wb", mtime=0) as f:
+with gzip.GzipFile(out / ("plank.bin.gz" if plank else "city.bin.gz"), "wb", mtime=0) as f:
     f.write(arr[order].tobytes())

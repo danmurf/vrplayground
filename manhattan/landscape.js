@@ -1,14 +1,14 @@
 import * as T from 'three'
 import {common} from './atmosphere.js'
 
-export async function landscape(root,uniforms){
-  centralPark(root,uniforms)
-  bridges(root)
+export async function landscape(root,uniforms,elevation=275.12){
+  centralPark(root,uniforms,elevation)
+  bridges(root,elevation)
   const shore=await (await fetch(new URL('./shore.json',import.meta.url))).json()
   const shapes=shore.map(r=>new T.Shape(r.map(([x,z])=>new T.Vector2(x,-z))))
   const ground=new T.ShapeGeometry(shapes)
   ground.rotateX(-Math.PI/2)
-  ground.translate(0,-272,0)
+  ground.translate(0,3.12-elevation,0)
   root.add(new T.Mesh(ground,new T.ShaderMaterial({uniforms,side:T.DoubleSide,
     vertexShader:`
     varying vec3 world;
@@ -25,7 +25,7 @@ export async function landscape(root,uniforms){
 }
 
 // Park coordinates in metres from the southwest corner, north up.
-function centralPark(root,uniforms){
+function centralPark(root,uniforms,elevation){
   const canvas=document.createElement('canvas')
   canvas.width=860;canvas.height=4120
   const c=canvas.getContext('2d')
@@ -70,7 +70,7 @@ function centralPark(root,uniforms){
   map.anisotropy=8
   const geo=new T.PlaneGeometry(860,4120)
   geo.rotateX(-Math.PI/2)
-  geo.translate(-260,-244,-2838)
+  geo.translate(-260,31.12-elevation,-2838)
   root.add(new T.Mesh(geo,new T.ShaderMaterial({uniforms:{...uniforms,park:{value:map}},
     vertexShader:`
       varying vec3 world;
@@ -91,9 +91,9 @@ function centralPark(root,uniforms){
       }` })))
 }
 
-function bridges(root){
+function bridges(root,elevation){
   const segments=[]
-  const point=(x,y,z)=>new T.Vector3(x,y-275.12,z)
+  const point=(x,y,z)=>new T.Vector3(x,y-elevation,z)
   function span(x,z,u,v,count,height,truss){
     const beam=(t,h,s,k,w)=>{
       const a=point(x+t*(u-x),h,z+t*(v-z)),b=point(x+s*(u-x),k,z+s*(v-z))

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {common} from './atmosphere.js'
 
 const facade=common+`
+uniform float elevation;
 uniform sampler2D shade;
 varying float finish;
 float shadow(vec3 p){
@@ -12,7 +13,7 @@ float shadow(vec3 p){
 }
 void main(){
   vec3 p=world;
-  vec3 v=p-cameraPosition-vec3(0.,275.12,0.);
+  vec3 v=p-cameraPosition-vec3(0.,elevation,0.);
   float dist=length(v);
   vec3 d=v/dist;
   vec3 n=normalize(cross(dFdx(p),dFdy(p)));
@@ -83,8 +84,8 @@ void main(){
   gl_FragColor=vec4(haze(col,d,dist),1.);
 }`
 
-export async function city(root,uniforms){
-  const response=await fetch(new URL('./city.bin.gz',import.meta.url))
+export async function city(root,uniforms,file='./city.bin.gz',elevation=275.12){
+  const response=await fetch(new URL(file,import.meta.url))
   if(!response.ok)throw Error('Could not load skyline')
   const raw=await response.arrayBuffer()
   // Some hosts already send the asset with Content-Encoding: gzip.
@@ -96,15 +97,16 @@ export async function city(root,uniforms){
   shade.flipY=false
   shade.magFilter=shade.minFilter=T.NearestFilter
   shade.generateMipmaps=false
-  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...uniforms,shade:{value:shade}},fragmentShader:facade,
+  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...uniforms,elevation:{value:elevation},shade:{value:shade}},fragmentShader:facade,
     vertexShader:`
+    uniform float elevation;
     attribute float finishId;
     varying vec3 world;
     varying float finish;
     void main(){
       finish=finishId;
       world=position;
-      gl_Position=projectionMatrix*viewMatrix*vec4(position-vec3(0.,275.12,0.),1.);
+      gl_Position=projectionMatrix*viewMatrix*vec4(position-vec3(0.,elevation,0.),1.);
     }`})
   // The offline export is sorted by azimuth, so entire sectors can be skipped.
   for(let i=0;i<data.length;i+=12000){
@@ -119,7 +121,7 @@ export async function city(root,uniforms){
     geo.setAttribute('position',new T.BufferAttribute(xyz,3))
     geo.setAttribute('finishId',new T.BufferAttribute(finish,1))
     geo.computeBoundingSphere()
-    geo.boundingSphere.center.y-=275.12
+    geo.boundingSphere.center.y-=elevation
     root.add(new T.Mesh(geo,mat))
   }
 }

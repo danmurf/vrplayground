@@ -15,13 +15,16 @@ function resize(){
 resize();window.onresize=resize
 const worlds=[],dialog=$('dialog'),menu=new T.Group()
 scene.add(menu);menu.visible=false
-let current,active,notice
+let current,active,notice,alignEntry
 function message(t){
   clearTimeout(notice);$('#status').hidden=false;$('#status').textContent=t
   notice=setTimeout(()=>$('#status').hidden=true,5500)
 }
 const canWalk=(x,z)=>worlds[current].canWalk(x,z)
+// Keep the virtual foot position independent of headset lean and snap turns.
+const feet=new T.Vector3()
 function move(x,z){
+  feet.set(x,0,z)
   const p=camera.getWorldPosition(new T.Vector3())
   rig.position.x+=x-p.x
   rig.position.z+=z-p.z
@@ -31,8 +34,11 @@ function move(x,z){
 function walk(p,delta){
   const {x,z}=p
   const dx=canWalk(x+delta.x,z)?delta.x:0
+  const dz=canWalk(x+dx,z+delta.z)?delta.z:0
   rig.position.x+=dx
-  if(canWalk(x+dx,z+delta.z))rig.position.z+=delta.z
+  rig.position.z+=dz
+  feet.x+=dx
+  feet.z+=dz
 }
 const head=new T.Vector3(),step=new T.Vector3(),up=new T.Vector3(0,1,0)
 const orientation=new T.Quaternion(),look=new T.Euler(0,0,0,'YXZ')
@@ -62,9 +68,10 @@ function walkVR(frame,dt){
   }
   if(strength>deadZone){
     look.setFromQuaternion(orientation.copy(pose.transform.orientation))
-    const speed=1.6*(Math.min(strength,1)-deadZone)/(1-deadZone)
+    const speed=(worlds[current].speed??1.6)*(Math.min(strength,1)-deadZone)/(1-deadZone)
     step.set(x,0,z).multiplyScalar(speed*dt/strength).applyAxisAngle(up,rig.rotation.y+look.y)
-    if(canWalk(head.x,head.z))walk(head,step)
+    if(worlds[current].useFeet)walk(feet,step)
+    else if(canWalk(head.x,head.z))walk(head,step)
     else rig.position.add(step) // Allow recovery after a physical step into a solid.
   }
   rig.updateMatrixWorld(true)
@@ -82,14 +89,26 @@ function visit(view){
     camera.zoom=1
     camera.updateProjectionMatrix()
   }
+  if(worlds[current].snap&&notice){
+    clearTimeout(notice)
+    $('#status').hidden=true
+  }
   move(view.x,view.z)
 }
 function choose(i){
-  if(current!==undefined)scene.remove(worlds[current].root)
+  if(current!==undefined){
+    worlds[current].audio?.stop()
+    scene.remove(worlds[current].root)
+  }
   worlds[i]??=places[i].create()
   const world=worlds[i]
   const nav=$('#views')
   nav.replaceChildren()
+  nav.setAttribute('aria-label',world.viewLabel??'Terrace views')
+  $('#photo').hidden=true
+  $('#guide').hidden=!world.snap
+  $('#normal').hidden=!!world.snap
+  if(navigator.userActivation?.isActive)world.audio?.start()
   $('#zoom').hidden=!world.views
   for(const view of world.views??[]){
     const button=document.createElement('button')
@@ -102,7 +121,7 @@ function choose(i){
   camera.far=world.far??160
   camera.fov=world.fov??70
   camera.updateProjectionMatrix()
-  clearTimeout(notice)
+  clearTimeout(notice);notice=null
   $('#status').hidden=!world.ready
   if(world.ready){
     $('#status').textContent='Loading '+places[i].name+'…'
@@ -138,7 +157,7 @@ function buildMenu(world){
     let y=(places.length+rows+1)*.1225
     panel('Choose a place',y)
     places.forEach((place,i)=>panel(place.name,y-=.245,i))
-    panel(rows?'Terrace views':'Left stick to walk · Right stick to turn',y-=.245)
+    panel(rows?(world.viewLabel??'Terrace views'):'Left stick to walk · Right stick to turn',y-=.245)
     world.views?.forEach((view,i)=>{
       if(i%2===0)y-=.245
       panel(view.name,y,places.length+i,i%2?.31:-.31)
@@ -158,10 +177,23 @@ function toggle(){
   }
 }
 $('#places').onclick=$('#close').onclick=toggle
+function photograph(){
+  if(!worlds[current].snap?.())return false
+  if(!renderer.xr.isPresenting)message('Photo ready · Return to roof to see it')
+  return true
+}
+$('#photo').onclick=photograph
+const wake=()=>worlds[current]?.audio?.start()
+window.addEventListener('pointerdown',wake)
+window.addEventListener('keydown',wake)
 const keys=new Set()
 onkeydown=e=>{
   if(e.code==='KeyH'&&!e.repeat&&!dialog.open)document.body.classList.toggle('hide-ui')
   if(e.code==='KeyM'&&!e.repeat)toggle()
+  if(worlds[current].snap&&!e.repeat&&!dialog.open){
+    if(e.code==='KeyR')visit(worlds[current].spawn)
+    if(e.code==='Space'){e.preventDefault();photograph()}
+  }
   keys.add(e.code)
 }
 onkeyup=e=>keys.delete(e.code)
@@ -210,7 +242,7 @@ const hands=[0,1].map(i=>{
     if(menu.visible){
       const hit=ray.intersectObjects(menu.children)[0]
       if(hit){line.scale.z=hit.distance;return hit.object.userData.index}
-    }else{
+    }else if(!worlds[current].atTip?.()){
       const p=ray.ray.intersectPlane(floor,new T.Vector3())
       if(p&&canWalk(p.x,p.z)&&clearPath(ray.ray.origin,p)){
         dot.position.copy(p);dot.position.y=.04;dot.visible=true;line.scale.z=p.distanceTo(ray.ray.origin)
@@ -218,8 +250,10 @@ const hands=[0,1].map(i=>{
       }
     }
   }
-  hand.addEventListener('squeezestart',toggle)
+  hand.addEventListener('squeezestart',()=>{wake();toggle()})
   hand.addEventListener('select',()=>{
+    wake()
+    if(!menu.visible&&photograph())return
     const target=aim()
     if(typeof target==='number'){
       if(target<places.length)choose(target)
@@ -241,6 +275,7 @@ $('#enter').onclick=async()=>{
     const yaw=camera.rotation.y
     await renderer.xr.setSession(active)
     rig.rotation.y=yaw
+    alignEntry=worlds[current].useFeet
   }catch(e){if(active)await active.end();message('Could not enter VR. Check headset permissions and try again.')}
 }
 choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)))
@@ -248,21 +283,37 @@ let last=0
 renderer.setAnimationLoop((t,frame)=>{
   const dt=T.MathUtils.clamp((t-last)/1000,0,.05);last=t
   if(renderer.xr.isPresenting){
+    // Align the board with the seated or standing entry pose once tracking starts.
+    if(alignEntry){
+      const pose=frame.getViewerPose(renderer.xr.getReferenceSpace())
+      if(pose){
+        alignEntry=false
+        const spawn=worlds[current].spawn
+        look.setFromQuaternion(orientation.copy(pose.transform.orientation))
+        rig.rotation.y=spawn.yaw-look.y
+        feet.set(spawn.x,0,spawn.z)
+        const {x,z}=pose.transform.position
+        rig.position.copy(feet).sub(step.set(x,0,z).applyQuaternion(rig.quaternion))
+        rig.updateMatrixWorld(true)
+      }
+    }
     walkVR(frame,dt)
     menu.children.forEach(m=>m.material.color.set(0xffffff))
     for(const {hand,aim,dot} of hands){
       if(!hand.visible){dot.visible=false;continue}
       const i=aim()
-      if(typeof i==='number')menu.children[i+1].material.color.set(0xcaff80)
+      if(typeof i==='number')menu.children.find(m=>m.userData.index===i).material.color.set(0xcaff80)
     }
   }else if(!dialog.open){
     const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
     camera.rotation.y+=axis('ArrowLeft','ArrowRight')*dt*1.5
-    const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?5:2.5
+    const speed=worlds[current].speed??(keys.has('ShiftLeft')||keys.has('ShiftRight')?5:2.5)
     const v=new T.Vector3(axis('KeyD','KeyA'),0,axis('KeyS','KeyW')).normalize().multiplyScalar(dt*speed)
     v.applyAxisAngle(new T.Vector3(0,1,0),camera.rotation.y)
     if(v.lengthSq())walk(rig.position,v)
   }
-  worlds[current].update(t*.001,rig.position,renderer,scene)
+  const world=worlds[current]
+  world.update(t*.001,world.useFeet?feet:rig.position,renderer,scene)
+  if(world.snap)$('#photo').hidden=!world.atTip()
   renderer.render(scene,camera)
 })
