@@ -67,11 +67,45 @@ dialog b{color:white}
 #guide,#normal{line-height:1.5;font-size:14px}
 @media(max-width:730px){#normal{display:none}}
 </style>
+<link rel="stylesheet" href="eagle/style.css">
 <header>
+<div class="mission lunar">
+<svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+<circle cx="26" cy="26" r="23" stroke="#ffffff99"/>
+<path d="M6 37Q27 22 46 34A22 22 0 0 1 6 37" fill="#eeeae0"/>
+<path d="M5 34Q13 12 44 16Q24 18 17 30" stroke="#ffbe61" stroke-width="1.5"/>
+<circle cx="36" cy="10" r="2" fill="#ffbe61"/><path d="m20 20 6-5 5 4-5-10Z" fill="#fff"/>
+</svg>
+<div><b>APOLLO 11</b><small>LUNAR MODULE EAGLE</small></div></div>
 <strong><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="15" fill="white" stroke="none"/><path d="M8 22C-12 41 46 12 37 10" stroke="black" stroke-width="4"/><path d="M7 23C-13 43 47 13 40 10L36 10" stroke="var(--accent)" stroke-width="2.2"/><circle cx="34" cy="6" r="2.3" fill="var(--accent)" stroke="none"/></svg><span>VR Playground</span><span class="preview" id="preview" hidden>Browser preview</span></strong>
 <button id="places"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>Places<svg viewBox="0 0 24 24" style="width:15px"><path d="m6 9 6 6 6-6"/></svg></button>
 <button id="enter"><svg viewBox="0 0 24 24"><path d="M5 5h14q3 0 3 4l1 7q0 3-4 3c-4 0-4-4-7-4s-3 4-7 4q-4 0-4-3l1-7q0-4 3-4Z"/><path d="M7 11h1m8 0h1"/></svg>Enter VR</button>
+<button class="lunar" id="flightHelp" aria-label="Controls" title="Controls">?</button>
 </header>
+<section class="lunar" id="flight">
+<div class="hints">
+<label class="select station"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><select id="station" aria-label="Viewpoint"><option>Commander</option><option>LM pilot</option><option>Docking window</option><option>Look down</option><option>Cabin</option></select></label>
+<span>Drag to look <i></i> WASD to move <i></i> H to hide</span>
+</div>
+<div class="deck">
+<div class="deckrow">
+<div class="transport">
+<button id="previous" title="Previous phase" aria-label="Previous phase"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7z"/></svg></button>
+<button id="play"><svg viewBox="0 0 24 24"><path class="playing" d="M5 4h5v16H5zM14 4h5v16h-5Z"/><path class="start" d="M6 3v18l15-9z"/></svg></button>
+<button id="next" title="Next phase" aria-label="Next phase"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></svg></button>
+<label class="select"><select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option><option value="120">120×</option></select></label>
+</div>
+<div class="chapter"><small>MISSION PHASE</small><label class="select"><span id="phase">Undocking</span><select id="chapters" aria-label="Jump to mission phase"></select></label></div>
+<div class="stats">
+<div><small>ALTITUDE</small><span id="alt"></span></div>
+<div><small>HORIZ SPEED</small><span id="velocity"></span></div>
+<div><small>VERT SPEED</small><span id="vertical"></span></div>
+</div>
+</div>
+<div class="track"><span id="time"></span><input id="seek" type="range" min="0" max="9220" value="0" aria-label="Mission elapsed time" step="0.1"><span>102:45:40</span></div>
+</div>
+</section>
+
 <footer>
 <div><small id="label"></small><h1 id="name"></h1><div id="views" aria-label="Terrace views"></div><div id="coords"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>0.674° N &nbsp; 23.473° E</div></div>
 <nav id="tools" aria-label="View controls">
@@ -81,6 +115,14 @@ dialog b{color:white}
 <button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
 </nav><div id="guide" hidden><b>Photograph the street from the tip</b><br><span class="stick-guide">Use the stick or WASD to walk · Drag to look<br>Trigger or Space to shoot · Grip for menu · R to return</span><span class="touch-guide">Drag to look · Tap the plank to move</span></div><p id="normal"><b>Open in your headset and select Enter VR</b><br>Left stick to walk · Right stick to turn<br>Grip for places and views · Trigger to teleport<br><span class="hint">Preview · Drag to look<span id="zoom"> · Scroll to zoom</span> · H to hide</span></p></footer>
 <dialog><section id="destinations"><small>CHOOSE A PLACE</small><div id="options"></div><p>Select your current place to return to the start.</p><p>Manhattan at Sunset is an independent reconstruction with no affiliation to the building owners or observation deck operators.</p><p>In Colchester, turn around at the start to find The Hole in the Wall and Balkerne Gate.</p><p>In VR, squeeze a grip for Places and use the trigger to select.</p></section>
+<section id="flightGuide" hidden><small>APOLLO 11  /  20 JULY 1969</small>
+<h2>Inside Eagle</h2>
+<p>Watch the full flight at 1× or choose a mission phase to jump ahead. The clock shows time since launch. Use the docking window to see Columbia overhead, then return to the commander’s view for the inspection.</p>
+<p>Drag to look. Walk with WASD, or tap the floor. Use the viewpoint menu or keys 1–5 to reposition. The crew stood during descent. For the dust spray, choose Final descent, look down with 4 and watch the last 45 seconds.</p>
+<p>Space pauses or resumes. [ and ] change phase. H hides the display. M opens Places.</p>
+<p>In VR, walk with the left stick and turn with the right. Left trigger toggles playback, right trigger skips to the next phase. Grip opens Places.</p>
+<p>The flight path and cabin are approximations. Lunar maps use LRO data with synthetic fine relief. Expect darkness on the night side and a view of space during the windows-up burn.</p>
+</section>
 <section id="controls"><small>EXPLORING IN 3D</small>
 <p><b>Desktop and touch</b><br>Drag to look around. Click or tap clear ground to move. Walk with WASD and hold Shift to move faster. Press H to hide or show the controls and M for Places.</p>
 <p><b>In VR</b><br>Walk with the left stick and turn with the right. Point and pull the trigger to teleport. Squeeze a grip for Places.</p>

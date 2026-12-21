@@ -1,0 +1,52 @@
+.eagle small:before,.eagle #places svg:last-child{display:none}
+.mission svg{width:52px;height:52px;stroke:none}
+body:not(.eagle) .lunar,.eagle footer,.eagle header strong,.hide-ui #flight{display:none}
+.eagle{--amber:#ffc16b;background:black;color:#faf9f7;font:14px Arial,sans-serif}
+.eagle header{padding:26px 3%;background:linear-gradient(#000b,transparent);padding-bottom:64px}
+.mission,.hints,.deckrow,.transport,.stats,.select,.track,.eagle header button{display:flex;align-items:center}
+.mission{margin-right:auto;gap:13px;text-shadow:0 2px 10px black}
+.mission b{font-size:23px;letter-spacing:.105em}
+.eagle small{display:block;font:600 10px Arial,sans-serif;letter-spacing:.16em;color:#b5b7b9;margin-bottom:7px}
+.mission small{color:white;margin:5px 0 0;font-size:10px;letter-spacing:.182em}
+.eagle button,.station,.eagle dialog,#flight .deck{background:#101214e8;color:white;border:1px solid #ffffff36;backdrop-filter:blur(18px);box-shadow:0 5px 26px #0003}
+.eagle header button,.station{gap:9px;padding:0 18px;height:42px;border-radius:30px;font:500 14px Arial}
+.eagle button svg,.station svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eagle #flightHelp{width:42px;justify-content:center;font-size:19px}
+.eagle #enter{background:#f7f5ed;color:#17191b}
+#flight{position:fixed;bottom:3.6%;left:4%;width:92%;max-width:1170px;right:4%;margin:auto;pointer-events:none}
+.hints{justify-content:space-between;color:#fffe;text-shadow:0 1px 5px #000,0 1px 14px #000;font-size:13px;margin:0 0 14px;letter-spacing:.02em}
+.hints i{display:inline-block;width:3px;height:3px;background:currentColor;border-radius:50%;vertical-align:middle;margin:0 9px}
+#flight .deck{padding:21px 27px 16px;border-radius:19px;background:#101214ef;pointer-events:auto;box-shadow:0 9px 42px #0006}
+.transport{gap:9px;padding-right:25px;border-right:1px solid #ffffff29;margin-right:26px}
+.transport button{padding:0;height:34px;width:34px;display:grid;place-items:center;background:none;border:none;box-shadow:none}
+.eagle .transport svg{fill:currentColor;stroke-width:2}
+#play{background:var(--amber);color:#171614;width:44px;height:44px}
+#play svg{width:21px;height:21px;stroke:none}
+.paused .playing,#play:not(.paused) .start{display:none}
+.select{position:relative;pointer-events:auto;width:max-content;cursor:pointer}
+.select:after{content:'';position:absolute;right:13px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+select{font:inherit;color:inherit;background:transparent;border:none;appearance:none;padding-right:22px;cursor:pointer}
+option{background:#17191b;color:white}
+.station{height:38px;font-size:13px;padding:0 12px 0 15px;background:#101214dc}
+.station select{width:120px}
+#rate{font-weight:600;field-sizing:content;min-width:61px;padding:8px 28px 8px 12px;border:1px solid #ffffff30;border-radius:9px}
+.chapter small,#time{color:var(--amber)}
+.chapter .select{font-weight:600;font-size:17px;padding-right:28px}
+.chapter select{opacity:0;position:absolute;inset:0;width:100%}
+.chapter .select:focus-within{outline:1px solid}
+.stats{margin-left:auto;gap:clamp(24px,4vw,65px)}
+.stats span,.track{font:16px 'Courier New',monospace;white-space:nowrap}
+.track{gap:19px;font-size:13px;color:#bfc3c7;margin-top:16px}
+#seek{flex:1;min-width:0;margin:0;height:22px;appearance:none;cursor:pointer;background:linear-gradient(90deg,var(--amber) var(--progress),#ffffff42 var(--progress)) center /100% 4px no-repeat}
+#seek::-webkit-slider-thumb{appearance:none;background:var(--amber);width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 4px #ffb04a24}
+.eagle button:hover,.eagle #enter:hover,#play:hover,.select:hover{filter:brightness(1.26);color:var(--amber)}
+.eagle #enter:hover,#play:hover{color:black}
+.eagle dialog{width:min(440px,92vw);border-radius:18px}
+.eagle dialog p{color:#dbdcdc}
+.eagle dialog button{border-radius:10px}
+@media(max-width:1020px){.stats div:last-child{display:none}.transport{gap:4px;padding-right:13px;margin-right:16px}.chapter .select{font-size:15px}}
+@media(max-width:840px){.stats div:nth-child(2),.hints span{display:none}.eagle header{padding:16px 4%;gap:5px}.mission{gap:8px}.mission b{font-size:17px}.mission small{font-size:8px}.mission svg{width:37px}.eagle header button{padding:0 11px;font-size:12px;height:36px}.eagle #flightHelp{width:36px}#flight .deck{padding:14px 16px}.track{margin-top:9px;gap:10px}}
+@media(max-width:650px){.eagle header button svg,.mission small{display:none}.mission b{font-size:14px}.mission svg{width:31px}.mission{gap:5px}.deckrow{flex-wrap:wrap;gap:12px}.transport{width:100%;border:0;padding:0;margin:0;gap:10px}.transport label{margin-left:auto}.chapter .select,.stats span{font-size:14px}.chapter{max-width:65%}.chapter label{max-width:100%}.eagle small{font-size:9px;margin-bottom:3px}#play{width:35px;height:35px}.track{font-size:11px}.hints{margin-bottom:8px}#flight{bottom:12px}.station{height:33px}}
+@media(max-height:530px){.hints{position:absolute;bottom:calc(100% + 7px);margin:0}.hints span{display:none}#flight .deck{padding:8px 16px}.track{margin-top:4px}.eagle header{padding:8px 3%}#flight{bottom:8px}}
+.eagle .hints span{background:linear-gradient(90deg,transparent,#0007 20%,#0008 82%,transparent);padding:9px 18px}
+@media(max-width:370px){.mission svg{display:none}.eagle header button{padding:0 8px}.mission b{font-size:12px}}

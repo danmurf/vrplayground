@@ -100,10 +100,13 @@ function visit(view){
 function choose(i){
   if(current!==undefined){
     worlds[current].audio?.stop()
+    worlds[current].leave?.()
     scene.remove(worlds[current].root)
   }
   worlds[i]??=places[i].create()
   const world=worlds[i]
+  document.body.classList.toggle('eagle',!!world.stations)
+  $('#station').selectedIndex=0
   redraw=true
   previousView=null
   $('#earth span').textContent='Find Earth'
@@ -178,10 +181,14 @@ function buildMenu(world){
   menu.add(...world.panels)
 }
 function showDialog(help){
-  $('#controls').hidden=!help
+  const flight=!!worlds[current].stations
+  $('#flightGuide').hidden=!help||!flight
+  $('#controls').hidden=!help||flight
   $('#destinations').hidden=help
   dialog.showModal()
 }
+$('#flightHelp').onclick=()=>showDialog(true)
+$('#station').onchange=e=>visit(worlds[current].stations[e.target.selectedIndex])
 $('#help').onclick=()=>showDialog(true)
 $('#reset').onclick=()=>choose(current)
 $('#full').hidden=!document.fullscreenEnabled
@@ -219,6 +226,16 @@ window.addEventListener('pointerdown',wake)
 window.addEventListener('keydown',wake)
 const keys=new Set()
 onkeydown=e=>{
+  const world=worlds[current]
+  if(world.stations&&!dialog.open&&!renderer.xr.isPresenting){
+    if(e.target.matches('select,input,button')&&['Space','Enter','ArrowLeft','ArrowRight'].includes(e.code))return
+    if(!e.repeat)world.key(e.code)
+    if(/^Digit[1-5]$/.test(e.code)){
+      const i=Number(e.code.at(-1))-1
+      $('#station').selectedIndex=i
+      visit(world.stations[i])
+    }
+  }
   if(e.code==='KeyH'&&!e.repeat&&!dialog.open)document.body.classList.toggle('hide-ui')
   if(e.code==='KeyM'&&!e.repeat)toggle()
   if(worlds[current].snap&&!e.repeat&&!dialog.open){
@@ -238,6 +255,7 @@ canvas.onwheel=e=>{
 }
 let press
 canvas.onpointerdown=e=>{
+  document.activeElement.blur()
   press={x:e.clientX,y:e.clientY}
   canvas.setPointerCapture(e.pointerId)
 }
@@ -287,7 +305,8 @@ const hands=[0,1].map(i=>{
     if(menu.visible){
       const hit=ray.intersectObjects(menu.children)[0]
       if(hit){line.scale.z=hit.distance;return hit.object.userData.index}
-    }else if(!worlds[current].atTip?.()){
+    }else if(worlds[current].hand){line.scale.z=.001}
+    else if(!worlds[current].atTip?.()){
       const p=groundHit()
       if(p&&canWalk(p.x,p.z)&&clearPath(ray.ray.origin,p)){
         dot.position.copy(p);dot.position.y+=.04;dot.visible=true;line.scale.z=p.distanceTo(ray.ray.origin)
@@ -296,7 +315,10 @@ const hands=[0,1].map(i=>{
     }
   }
   hand.addEventListener('squeezestart',()=>{wake();toggle()})
+  let side
+  hand.addEventListener('connected',e=>side=e.data.handedness)
   hand.addEventListener('select',()=>{
+    if(!menu.visible&&worlds[current].hand)return worlds[current].hand(side)
     wake()
     if(!menu.visible&&photograph())return
     const target=aim()

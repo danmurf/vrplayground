@@ -14,6 +14,29 @@ The scene is an exterior reconstruction. NASA's model was scaled and adapted wit
 - [NASA 3D Resources, Earth (B)](https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7/Images%20and%20Textures/Earth%20(B)) supplies the cropped, rotated and shaded Earth photograph. Dust and foil maps were generated procedurally.
 - [Apollo 11 Lunar Surface Journal](https://www.nasa.gov/history/alsj/a11/a11.html) provides historical context. Approximate libration and distance were calculated using [Astronomy Engine](https://github.com/cosinekitty/astronomy).
 
+## Apollo 11 · Lunar Module Eagle
+
+Open [Lunar Landing](https://danmurf.github.io/vrplayground/#eagle) or select it in Places to start at undocking. At normal speed the flight takes 2 h 33 min 40 s. The clock shows hours, minutes and seconds since launch. Choose a phase or scrub to skip the long coast. **Powered descent** starts 12 min 35 s before touchdown.
+
+- Drag to look and use WASD to move. Tap inside the cabin on the floor to move there. Use **H** to hide or restore controls and **M** for Places.
+- Select a viewpoint or use **1** for the commander, **2** for the pilot, **3** to see Columbia overhead at separation from the docking port, **4** to lean in and look down and **5** for the full panel. During inspection, return to the commander's window. The cabin has standing stations.
+- Use Space for play/pause, and **[** or **]** for adjacent phases when the viewport has focus. Playback speeds range from 1× to 120×. The clock advances with elapsed wall time, including time spent in a background tab. Pause before leaving to hold your place.
+- In immersive WebXR, locomotion uses the same sticks as Colchester. Left trigger toggles playback and right trigger advances one phase. Grip opens Places.
+- Day and night are simulated. Around the windows-up roll the forward windows can face black sky for several minutes. Use the phase selector to reach approach.
+
+To see the dust, select **Final descent** and use **4** to look below the window. The engine sweeps thin streams of dust across the ground below 32 m. The effect uses two low, translucent surfaces moving at different apparent speeds, timed to the mission clock. It fades as the engine cuts off. The dust is an illustration of the spray in lunar vacuum.
+
+### What the flight models
+
+The experience follows a scripted path. It does not simulate piloting, guidance computer operation, or every instrument. Times use an Apollo 11 mission chronology with undocking at 100:12:00, descent orbit insertion at 101:36:14, powered descent at 102:33:05 and touchdown at 102:45:40. The Moon has a mean radius of 1,737.4 km. The orbital coast and powered descent are approximations with interpolated altitude, speed and attitude. The final position is near 0.674° N, 23.473° E. The command module's position during inspection, lighting, Earth, cabin layout and dimensions are visual reconstructions. One cabin unit represents a metre. Distant geometry is depth-scaled to preserve rendering precision.
+
+- [Apollo Lunar Surface Journal](https://www.nasa.gov/history/alsj/a11/a11.landing.html) and [Apollo Flight Journal](https://www.nasa.gov/history/afj/ap11fj/index.html) provide historical context.
+- `eagle/orbit.png` packs equatorial height and reflectance samples. Red stores elevations at 80 m intervals from −10,000 m, derived from [LOLA data via lunar-window](https://github.com/adqm0001/lunar-window/tree/HEAD/web/public/data) at 16 samples per degree. Green stores reflectance derived from the [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) LROC color map via [MoonVis](https://github.com/akshaj99/MoonVis/tree/HEAD/data). Credit NASA GSFC, MIT and Arizona State University.
+- `eagle/approach.png` covers 21–43° E, 2° S–3° N, using [Jaanga NE](https://github.com/jaanga/moon-heightmaps-256p-ne) and [SE](https://github.com/jaanga/moon-heightmaps-256p-se) lunar height tiles at 256 samples per degree, about 118 m apart. Samples are quantized to 24 m elevation steps from −4,000 m.
+- `eagle/relief.png` supplies synthetic fine relief and gradients. The immediate landing area, including craters representing West and Little West, dust and rocks, is illustrative. The close-up view is not a site survey.
+
+Run `node eagle/flight.test.mjs` with Node 24 to check phase times, altitude and speed consistency and the touchdown state.
+
 ## Walk the Plank
 
 Open [Walk the Plank](https://danmurf.github.io/vrplayground/#plank) or choose it in Places. This fictional rooftop challenge uses the Manhattan at Sunset skyline from a nearby building, about 130 m above West 49th Street. The four-metre plank, street layout, animated traffic and rooftop equipment are illustrative.
