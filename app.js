@@ -8,14 +8,16 @@ renderer.xr.enabled=true
 renderer.xr.setReferenceSpaceType('local-floor')
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
 document.body.append(renderer.domElement)
+let redraw=true,lastView=''
 function resize(){
+  redraw=true
   renderer.setSize(innerWidth,innerHeight)
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
 }
 resize();window.onresize=resize
 const worlds=[],dialog=$('dialog'),menu=new T.Group()
 scene.add(menu);menu.visible=false
-let current,active,notice,alignEntry
+let current,active,notice,alignEntry,previousView
 function message(t){
   clearTimeout(notice);$('#status').hidden=false;$('#status').textContent=t
   notice=setTimeout(()=>$('#status').hidden=true,5500)
@@ -102,12 +104,19 @@ function choose(i){
   }
   worlds[i]??=places[i].create()
   const world=worlds[i]
+  redraw=true
+  previousView=null
+  $('#earth span').textContent='Find Earth'
+  for(const id of ['#tools','#coords','#moonInfo'])$(id).hidden=!world.earthView
+  $('#preview').hidden=!!world.earthView
+  document.title=places[i].name+' · VR Playground'
+  if(location.hash!==places[i].hash)history.replaceState(null,'',places[i].hash)
   const nav=$('#views')
   nav.replaceChildren()
   nav.setAttribute('aria-label',world.viewLabel??'Terrace views')
   $('#photo').hidden=true
   $('#guide').hidden=!world.snap
-  $('#normal').hidden=!!world.snap
+  $('#normal').hidden=!!world.snap||!!world.earthView
   if(navigator.userActivation?.isActive)world.audio?.start()
   $('#zoom').hidden=!world.views
   for(const view of world.views??[]){
@@ -125,17 +134,19 @@ function choose(i){
   $('#status').hidden=!world.ready
   if(world.ready){
     $('#status').textContent='Loading '+places[i].name+'…'
-    world.ready.then(()=>{if(current===i)$('#status').hidden=true}).catch(error=>{
+    world.ready.then(()=>{world.loaded=true;redraw=true;if(current===i)$('#status').hidden=true}).catch(error=>{
       console.error(error)
-      if(current===i)message('Could not load the skyline. Please reload the page.')
+      if(current===i)message('Could not load this place. Please reload the page.')
     })
   }
+  renderer.shadowMap.type=world.earthView?T.BasicShadowMap:T.PCFShadowMap
   renderer.shadowMap.enabled=!!world.shadows
   current=i;scene.add(worlds[i].root);scene.fog=worlds[i].fog
   $('#name').textContent=places[i].name;$('#label').textContent=places[i].location.toUpperCase()
+  if(world.earthView)$('#label').textContent='APOLLO 11   ·   21 JUL 1969'
   dialog.close()
   buildMenu(world)
-  visit(world.spawn)
+  visit(world.portraitSpawn&&!renderer.xr.isPresenting&&camera.aspect<1.15?world.portraitSpawn:world.spawn)
 }
 function panel(text,y,index,x=0){
   const c=document.createElement('canvas');c.width=x?464:960;c.height=168
@@ -166,8 +177,28 @@ function buildMenu(world){
   }
   menu.add(...world.panels)
 }
+function showDialog(help){
+  $('#controls').hidden=!help
+  $('#destinations').hidden=help
+  dialog.showModal()
+}
+$('#help').onclick=()=>showDialog(true)
+$('#reset').onclick=()=>choose(current)
+$('#full').hidden=!document.fullscreenEnabled
+$('#full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  }catch{message('Fullscreen is unavailable in this browser.')}
+}
+$('#earth').onclick=()=>{
+  const target=previousView||worlds[current].earthView
+  previousView=previousView?null:{pitch:camera.rotation.x,yaw:camera.rotation.y}
+  camera.rotation.set(target.pitch,target.yaw,0,'YXZ')
+  $('#earth span').textContent=previousView?'Back to view':'Find Earth'
+}
 function toggle(){
-  if(!renderer.xr.isPresenting)return dialog.open?dialog.close():dialog.showModal()
+  if(!renderer.xr.isPresenting)return dialog.open?dialog.close():showDialog(false)
   menu.visible=!menu.visible
   if(menu.visible){
     const eye=camera,dir=eye.getWorldDirection(new T.Vector3())
@@ -214,7 +245,7 @@ canvas.onpointerup=e=>{
   if(!press||renderer.xr.isPresenting)return
   if(Math.hypot(press.x-e.clientX,press.y-e.clientY)>5)return
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera)
-  const target=ray.ray.intersectPlane(floor,new T.Vector3())
+  const target=groundHit()
   if(target&&canWalk(target.x,target.z)&&clearPath(ray.ray.origin,target))move(target.x,target.z)
 }
 canvas.onpointermove=e=>{
@@ -223,6 +254,20 @@ canvas.onpointermove=e=>{
   camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-e.movementY*.004,-1.45,1.45)
 }
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0)
+function groundHit(){
+  const {height}=worlds[current]
+  if(!height)return ray.ray.intersectPlane(floor,new T.Vector3())
+  const p=new T.Vector3()
+  for(let d=0;d<145;d+=.08){
+    ray.ray.at(d,p)
+    if(Math.hypot(p.x,p.z)>70)return null
+    if(p.y<=height(p.x,p.z)){
+      p.y=height(p.x,p.z)
+      return p
+    }
+  }
+  return null
+}
 function clearPath(start,end){
   const steps=Math.ceil(start.distanceTo(end)/.23)
   for(let i=1;i<steps;i++){
@@ -243,9 +288,9 @@ const hands=[0,1].map(i=>{
       const hit=ray.intersectObjects(menu.children)[0]
       if(hit){line.scale.z=hit.distance;return hit.object.userData.index}
     }else if(!worlds[current].atTip?.()){
-      const p=ray.ray.intersectPlane(floor,new T.Vector3())
+      const p=groundHit()
       if(p&&canWalk(p.x,p.z)&&clearPath(ray.ray.origin,p)){
-        dot.position.copy(p);dot.position.y=.04;dot.visible=true;line.scale.z=p.distanceTo(ray.ray.origin)
+        dot.position.copy(p);dot.position.y+=.04;dot.visible=true;line.scale.z=p.distanceTo(ray.ray.origin)
         return p
       }
     }
@@ -279,6 +324,7 @@ $('#enter').onclick=async()=>{
   }catch(e){if(active)await active.end();message('Could not enter VR. Check headset permissions and try again.')}
 }
 choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)))
+onhashchange=()=>choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)))
 let last=0
 renderer.setAnimationLoop((t,frame)=>{
   const dt=T.MathUtils.clamp((t-last)/1000,0,.05);last=t
@@ -313,7 +359,15 @@ renderer.setAnimationLoop((t,frame)=>{
     if(v.lengthSq())walk(rig.position,v)
   }
   const world=worlds[current]
+  const foot=renderer.xr.isPresenting?camera.getWorldPosition(head):rig.position
+  rig.position.y=world.height?.(foot.x,foot.z)??0
   world.update(t*.001,world.useFeet?feet:rig.position,renderer,scene)
   if(world.snap)$('#photo').hidden=!world.atTip()
+  if(!renderer.xr.isPresenting&&world.earthView){
+    if(!world.loaded)return
+    const view=[rig.position.x,rig.position.z,camera.rotation.x,camera.rotation.y].join(',')
+    if(!redraw&&lastView===view)return
+    lastView=view;redraw=false
+  }
   renderer.render(scene,camera)
 })

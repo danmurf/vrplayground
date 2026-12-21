@@ -2,6 +2,18 @@
 
 Built for VR. Open the secure site in your headset and choose **Enter VR**. Desktop and phone browsers provide a preview.
 
+## Tranquility Base · Apollo 11
+
+Open [Tranquility Base](https://danmurf.github.io/vrplayground/#moon) (the default place) to explore the Sea of Tranquility during the lunar EVA on 21 July 1969 UTC. Walk up to the ladder on Eagle’s forward leg or follow the boot tracks to the flag, TV camera and experiments. Use **Find Earth** to look up without changing magnification, then **Back to view** to restore your direction. In VR, face west along the ladder's outward direction and look about 60° up. Step clear of the spacecraft for an unobstructed view.
+
+One world unit is one metre. With a headset, the local floor and your physical height determine eye level. Desktop and touch use 1.65 m. The lunar module spans about 9.4 m including its footpads and stands about 7.3 m tall including antennas. The flag represents a 3 by 5 ft flag on a partly extended crossbar. The flat-screen field of view is 65° vertically. Earth spans about 1.9° at a simulated distance of 100 scene units on a moving sky dome. Libration near 03:30 UTC places the sub-Earth point near 7.3° W, 2.2° N, about 31° away from the landing site.
+
+The scene is an exterior reconstruction. NASA's model was scaled and adapted with baked ambient occlusion, thermal blankets, new surface materials, windows and markings. The terrain, rocks, lighting, tracks, instruments and placement of equipment are artistic approximations. Little West Crater is represented east of Eagle. The Earth photograph illustrates a gibbous Earth. Cloud cover and the visible continents do not reproduce that instant. This is a walking experience with a 70 m exploration radius. There is no simulated spacesuit motion or reduced-gravity jumping.
+
+- [NASA 3D Resources, Apollo Lunar Module](https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7/3D%20Models/Apollo%20Lunar%20Module) supplies the source mesh for `moon/eagle.glb`.
+- [NASA 3D Resources, Earth (B)](https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7/Images%20and%20Textures/Earth%20(B)) supplies the cropped, rotated and shaded Earth photograph. Dust and foil maps were generated procedurally.
+- [Apollo 11 Lunar Surface Journal](https://www.nasa.gov/history/alsj/a11/a11.html) provides historical context. Approximate libration and distance were calculated using [Astronomy Engine](https://github.com/cosinekitty/astronomy).
+
 ## Walk the Plank
 
 Open [Walk the Plank](https://danmurf.github.io/vrplayground/#plank) or choose it in Places. This fictional rooftop challenge uses the Manhattan at Sunset skyline from a nearby building, about 130 m above West 49th Street. The four-metre plank, street layout, animated traffic and rooftop equipment are illustrative.

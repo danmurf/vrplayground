@@ -1,9 +1,11 @@
+import {moon} from './moon/index.js'
 import {plank} from './manhattan/plank.js'
 import {manhattan} from './manhattan/index.js'
 import {jumbo} from './jumbo/index.js'
 
 // Each destination supplies its own spawn, navigation and scenery.
 export const places=[
+  {name:'Tranquility Base',location:'Apollo 11',hash:'#moon',create:moon},
   {name:'Jumbo Water Tower',location:'Colchester',hash:'#jumbo',create:jumbo},
   {name:'Manhattan at Sunset',location:'New York',hash:'#manhattan',create:manhattan},
   {name:'Walk the Plank',location:'Manhattan',hash:'#plank',create:plank}
