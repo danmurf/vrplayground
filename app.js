@@ -114,7 +114,7 @@ function choose(i){
   const world=worlds[i]
   document.body.classList.toggle('apollo',!!world.launch)
   dive=world.dive
-  document.body.classList.toggle('diving',!!dive)
+  document.body.classList.toggle('diving',!!dive&&!world.scenic)
   document.body.classList.remove('hide-ui')
   rig.position.y=0
   if(!renderer.xr.isPresenting)renderer.setPixelRatio(Math.min(devicePixelRatio,dive?1.35:1.75))
@@ -133,7 +133,7 @@ function choose(i){
   nav.setAttribute('aria-label',world.viewLabel??'Terrace views')
   $('#photo').hidden=true
   $('#guide').hidden=!world.snap
-  $('#normal').hidden=!!world.snap||!!world.earthView
+  $('#normal').hidden=!!world.snap||!!world.earthView||!!world.scenic
   if(navigator.userActivation?.isActive)world.audio?.start()
   $('#zoom').hidden=!world.views
   for(const view of world.views??[]){
@@ -185,7 +185,7 @@ function buildMenu(world){
     let y=(places.length+rows+1)*.1225
     panel('Choose a place',y)
     places.forEach((place,i)=>panel(place.name,y-=.245,i))
-    panel(world.launch?'Trigger to start or pause · Grip for Places':rows?(world.viewLabel??'Terrace views'):world.dive?'Trigger to pause · Right stick for chapters':'Left stick to walk · Right stick to turn',y-=.245)
+    panel(world.launch||world.scenic?'Trigger to start or pause · Grip for Places':rows?(world.viewLabel??'Terrace views'):world.dive?'Trigger to pause · Right stick for chapters':'Left stick to walk · Right stick to turn',y-=.245)
     world.views?.forEach((view,i)=>{
       if(i%2===0)y-=.245
       panel(view.name,y,places.length+i,i%2?.31:-.31)
@@ -196,8 +196,10 @@ function buildMenu(world){
 }
 function showDialog(help){
   const flight=!!worlds[current].stations
+  const scenic=!!worlds[current].scenic
+  $('#scenicHelp').hidden=!help||!scenic
   $('#flightGuide').hidden=!help||!flight
-  $('#controls').hidden=!help||flight
+  $('#controls').hidden=!help||flight||scenic
   $('#destinations').hidden=help
   dialog.showModal()
 }
