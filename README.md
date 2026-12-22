@@ -2,6 +2,12 @@
 
 Built for VR. Open the secure site in your headset and choose **Enter VR**. Desktop and phone browsers provide a preview.
 
+## Earls Colne Flight
+
+[Take the right seat at Earls Colne](https://danmurf.github.io/vrplayground/#egsr) for a 2 minute 48 second sightseeing circuit. Face forward while seated before entering VR. Pull the trigger, press Space or use the flight button to start, pause or replay. Drag to look around on a screen. H hides the overlay.
+
+Look right during takeoff for the hangars and parked aircraft. On the first turn, look just ahead of the wing for the river and village. Watch the heading, speed and height change on the instrument panel as the aircraft turns back towards runway 06. The route and landscape are illustrative. See the [flight notes](earls/README.md) for details.
+
 ## Apollo 11 Launch · 16 July 1969
 
 Choose **Apollo 11 Launch** in Places or [open Pad 39A](https://danmurf.github.io/vrplayground/#apollo11). Start the countdown for the final 20 seconds before liftoff and the first 90 seconds of powered flight at real-time speed. Space starts or pauses. Move the pointer or tap to reveal controls. Drag to look around, walk with WASD or tap open ground to move. The browser view follows the ascent until you turn away. Use **10×** to find and track the Saturn V again.

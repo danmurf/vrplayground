@@ -63,6 +63,12 @@ dialog b{color:white}
 @media(max-height:510px){#guide{display:none}}
 @media(max-width:720px){#guide{font-size:12px}#photo{top:17%}}
 
+/* Keep the instrument panel visible once the passenger flight starts. */
+footer:has(#fly:not([hidden])){justify-content:flex-end;text-align:right;padding-top:0}
+footer:has(#fly:not([hidden])) :is(#label,#fly){width:fit-content;margin-left:auto}
+footer:has(#fly:not([hidden])) #name{font-size:clamp(28px,3.1vw,48px)}
+footer:has(#fly.underway:not([hidden])){background:none}
+footer:has(#fly.underway:not([hidden])) :is(#label,#name){display:none}
 #views button{height:auto}
 #guide,#normal{line-height:1.5;font-size:14px}
 @media(max-width:730px){#normal{display:none}}

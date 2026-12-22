@@ -21,17 +21,33 @@ function circuit(){
 
 export function earls(){
   const root=new T.Group(),plane=new T.Group()
-  root.add(plane,new T.HemisphereLight(0xfff9ed,0xb2a491,1.8))
-  const sun=new T.DirectionalLight(0xffe3b4,2)
-  sun.position.set(-4,6,3)
+  root.add(plane,new T.HemisphereLight(0xe6f2ff,0xa49a91,1.92))
+  const sun=new T.DirectionalLight(0xfff0d9,2.1)
+  // Limit the shadow map to nearby cabin parts. Scenery shadows are baked.
+  const sunlight=new T.Vector3(-4,6,3)
+  sun.target=plane
+  sun.castShadow=true
+  Object.assign(sun.shadow.camera,{left:-1.8,right:1.8,top:1.8,bottom:-1.8,near:4,far:12})
+  sun.shadow.mapSize.set(1024,1024)
+  sun.shadow.normalBias=.003
+  sun.shadow.bias=-.0004
+  sun.shadow.intensity=.78
+  sun.shadow.autoUpdate=false
   root.add(sun)
-  landscape(root)
-  const instruments=cockpit(plane),path=circuit()
+  const scenery=landscape(root)
+  const path=circuit(),instruments=cockpit(plane,path)
+  plane.traverse(m=>{
+    if(!m.isMesh||m.material.transparent||m.material.isMeshBasicMaterial)return
+    m.receiveShadow=true
+    // No need to put every button, wire and screw in the shadow map.
+    m.castShadow=m.geometry.type==='TubeGeometry'||m.material.map!==null||m.material.isMeshLambertMaterial
+  })
   const button=document.querySelector('#fly'),entry=new T.Vector3(),alignment=new T.Quaternion()
   const angles=new T.Euler(0,0,0,'YXZ'),up=new T.Vector3(0,1,0)
-  let time,running,align,pan,tilt
+  let time,running,align,pan,tilt,lastShadowTime
   function refresh(){
     button.textContent=running?'Pause flight':time===168?'Replay flight':time?'Resume flight':'Start flight'
+    button.classList.toggle('underway',running||time>0)
     instruments.label(button.textContent)
   }
   function toggle(){
@@ -73,12 +89,18 @@ export function earls(){
     const read=k=>T.MathUtils.lerp(a[k],b[k],f-i)
     plane.position.set(read('x'),1.55+read('y'),read('z'))
     plane.rotation.set(0,-read('yaw'),read('bank'),'YXZ')
-    instruments.update(read('speed'),read('y'),read('bank'),time)
+    sun.position.copy(plane.position).add(sunlight)
+    if(time!==lastShadowTime){
+      sun.shadow.needsUpdate=true
+      lastShadowTime=time
+    }
+    scenery(plane,time)
+    instruments.update(read('speed'),read('y'),read('bank'),read('yaw'),time,(b.y-a.y)*60,plane.position)
     rig.quaternion.copy(plane.quaternion).multiply(alignment)
     rig.position.copy(entry).applyQuaternion(rig.quaternion).negate().add(plane.position)
     rig.updateMatrixWorld(true)
   }
-  return {root,scenic:true,near:.068,far:6500,fov:82,fog:new T.FogExp2(0xe5eddf,.00043),
+  return {root,shadows:true,scenic:true,near:.068,far:6500,fov:82,fog:new T.FogExp2(0xcad9e1,.00053),
     spawn:{x:0,z:0,pitch:0,yaw:0},canWalk:()=>false,
     dive:{activate,step,drag,toggle,zoom(){},key(code){if(code==='Space')toggle()},
       enterXR(){align=true},leave(){button.hidden=true},render(r,s,c){r.render(s,c)}}}
