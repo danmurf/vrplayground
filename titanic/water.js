@@ -14,11 +14,16 @@ float cone(vec3 ray, float distance){
   vec2 d=vec2(abs(pos.x),pos.y)-offset;
   return smoothstep(.1,1.,ray.z)*exp(-dot(d,d)/pow(.51+distance*.31,2.));
 }
+// The paired downlights stay fixed to the belly at 60 degrees below level.
+float downLight(vec3 ray){
+  return pow(max(0.,dot(ray,vec3(0.,-.8660254,.5))),6.);
+}
 vec3 scatter(vec3 ray,float dist){
   float g=cone(ray,8.)*.48+cone(ray,3.1)*.42+cone(ray,1.1)*.1;
   float haze=1.-exp(-dist*.091);
   vec3 blue=vec3(.001,.006,.014)+vec3(.003,.041,.075)*smoothstep(-.51,.71,ray.y);
   blue+=lamp*(vec3(.001,.092,.142)*pow(max(0.,ray.z),2.)+vec3(.065,.194,.205)*g);
+  blue+=lamp*vec3(.012,.067,.094)*downLight(ray);
   // Work lights project in vehicle coordinates, independently of head rotation.
   vec2 beam=vec2(abs(ray.x),ray.y)/max(.2,ray.z)-vec2(.94,-.412);
   float width=.035+.18*length(beam);
@@ -78,6 +83,7 @@ void main(){
   float spec=pow(lambert,16.)*.066;
   vec3 lampRay=sight(normalize(world-origin));
   float spread=pow(max(0.,lampRay.z),10.)+.58*cone(lampRay,length(world-origin));
+  spread+=1.25*downLight(lampRay);
   float flux=lamp*spread*1.62/(1.+.00112*dist*dist);
   vec3 albedo=base*grain*vec3(1.63,1.,.77);
   vec3 lit=flux*(albedo*(.24+.81*lambert)+spec)*exp(-dist*vec3(.038,.014,.008));
@@ -149,10 +155,10 @@ void main(){
 const snowFragment=common+`
 varying float shine;
 void main(){
-  vec3 delta=world-cameraPosition;
   vec3 offset=world-origin;
-  if(dot(offset,forward)<1.24)discard;
-  float k=cone(sight(normalize(offset)),length(offset));
+  if(dot(offset,forward)<1.24&&abs(dot(offset,vertical))<1.2)discard;
+  vec3 ray=sight(normalize(offset));
+  float k=cone(ray,length(offset))+.45*downLight(ray);
   float a=shine*(.48+lamp*1.76*k+.53*sun)*pow(1.-smoothstep(0.,.51,length(gl_PointCoord-.5)),1.43);
   gl_FragColor=vec4(.76,.93,1.,a);
 }

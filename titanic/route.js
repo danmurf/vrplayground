@@ -67,8 +67,8 @@ const stops=[
 export const duration=stops.at(-1)[0]
 export const chapterAt=t=>chapters.findLastIndex(a=>a[0]<=t)
 
-// Interpolate angles independently to keep the view stable even when the
-// sub slows down or switches from a distant landmark to a close inspection.
+// The sub turns in yaw alone. Keep the point of interest's elevation
+// separate so the browser can suggest a window without steering the viewer.
 const keys=[]
 for(const [t,x,y,z,a,b,c] of stops){
   let yaw=Math.atan2(x-a,z-c)

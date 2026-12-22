@@ -12,6 +12,7 @@ const icons={
   pause:'<path d="M8 5v14m8 0V5" stroke-width="3.7"/>',
   light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>',
   dim:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
+  ahead:'<path d="m6 18 6-6 6 6M6 11l6-6 6 6" stroke-width="2"/>',
   up:'<path d="m5 15 7-7 7 7"/>',
   skip:'<path d="M5 5v14l11-7z" fill="currentColor"/><path d="M19 5v14"/>',
   focus:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>'
@@ -51,7 +52,7 @@ function ambience(){
   return on=>{context.resume();gain.gain.setTargetAtTime(on?.53:0,context.currentTime,.22)}
 }
 
-export function controls(state,seek,toggle,center){
+export function controls(state,seek,toggle,center,changeWindow){
   const el=document.createElement('div')
   el.id='dive'
   document.body.append(el)
@@ -74,7 +75,7 @@ export function controls(state,seek,toggle,center){
         <button id="light"></button><button id="center"></button>
       </div>
       <div id="route" hidden></div>
-      <button id="skip">Skip descent ${svg('skip')}</button><span id="hint">Drag to look · WASD to lean · R to center</span>
+      <button id="skip">Skip descent ${svg('skip')}</button><button id="window-view" aria-keyshortcuts="V" title="Change window (V)"></button>
     </div>
     </div>`
   function icon(id,key,title){
@@ -102,6 +103,7 @@ export function controls(state,seek,toggle,center){
   $('skip').onclick=()=>seek(45,true)
   $('dive-play').onclick=toggle
   $('center').onclick=center
+  $('window-view').onclick=changeWindow
   $('scrub').oninput=e=>seek(+e.target.value,state.playing)
   $('dive-rate').onclick=()=>{
     const rates=[.5,1,1.5,2,4]
@@ -148,16 +150,23 @@ export function controls(state,seek,toggle,center){
     icon('dive-full',document.fullscreenElement?'exit':'full',document.fullscreenElement?'Exit fullscreen':'Fullscreen')
     wake()
   }
-  function update(depth){
+  function update(depth,elevation,lookingDown){
     const i=chapterAt(state.t)
     if(i!==lastChapter){
       lastChapter=i
       $('chapter').innerHTML=chapters[i][1]+svg('up')
       ;[...$('route').children].forEach((b,j)=>b.setAttribute('aria-current',j===i))
-      $('skip').hidden=i!==0;$('hint').hidden=i===0;wake()
+      $('skip').hidden=i!==0;$('window-view').hidden=i===0;wake()
     }
     const set=(elem,text)=>{if(elem.textContent!==text)elem.textContent=text}
     if(state.intro)return
+    const button=$('window-view')
+    const label=lookingDown?'Look ahead':'Look down'
+    if(button.textContent!==label)button.innerHTML=label+svg(lookingDown?'ahead':'down')
+    // Cue the other window as a landmark passes below or comes back into view.
+    const suggest=i>0&&(lookingDown?elevation>-.4:elevation<-.55)
+    if(suggest&&!button.classList.contains('suggested'))wake()
+    button.classList.toggle('suggested',suggest)
     set($('telemetry'),Math.round(depth).toLocaleString('en-US')+' m')
     set($('clock'),time(state.t)+' / '+time(duration))
     $('scrub').value=state.t

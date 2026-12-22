@@ -43,14 +43,14 @@ body.diving{overflow:hidden;background:#020910}
 #transport input::-moz-range-progress{background:var(--aqua)}
 #transport input::-moz-range-thumb{background:var(--aqua);border:none}
 #clock{font:12px monospace;white-space:nowrap;color:#dceef4;margin:0 6px}
-#panel #skip{height:56px;padding:0 22px;white-space:nowrap}
-#panel #skip svg{width:15px}
+#panel :is(#skip,#window-view){height:56px;padding:0 22px;white-space:nowrap}
+#panel :is(#skip,#window-view) svg{width:15px}
 #route{pointer-events:auto;position:absolute;bottom:66px;left:0;max-height:56vh;overflow:auto;width:260px;border-radius:18px;border:1px solid #acd4e73d;padding:7px;background:#02131fee;scrollbar-width:thin}
 #route button{display:flex;justify-content:space-between;width:100%;background:none;border:none;border-radius:11px;padding:0 14px}
 #route button[aria-current=true]{color:var(--aqua);background:#83e8ff16}
 #route button:hover{background:#17506485}
 #route time{font:12px monospace;opacity:.75}
-#hint{font:12px Arial,sans-serif;color:#c5d5dc;align-self:center;text-shadow:0 2px 4px #001}
+#panel #window-view.suggested{color:var(--aqua);border-color:var(--aqua);background:#082932de}
 .idle #upper,.idle #panel{opacity:0}
 .idle #hud button,.idle #hud input{pointer-events:none}
 .idle canvas{cursor:none}
@@ -58,12 +58,11 @@ body.diving{overflow:hidden;background:#020910}
 .diving dialog button{background:#112d3a}
 .diving dialog button:hover{background:#20485a}
 @media(max-width:980px){
-  #panel #hint{display:none}
   #upper{top:10%}
   #toolbar{gap:7px}
   #dive button{min-width:38px;height:38px}
   #panel{gap:10px}
-  #panel #skip{height:52px}
+  #panel :is(#skip,#window-view){height:52px}
   #clock{display:none}
 }
 @media(max-width:700px),(max-height:560px){
@@ -80,7 +79,7 @@ body.diving{overflow:hidden;background:#020910}
   #identity svg{width:29px}
   #panel{flex-direction:column-reverse;align-items:flex-start;bottom:11%}
   #transport{width:100%;max-width:none;padding:5px;gap:0}
-  #panel #skip{height:38px;font-size:13px}
+  #panel :is(#skip,#window-view){height:38px;font-size:13px}
   #transport #chapter{font-size:12px;gap:3px;width:33%;overflow-wrap:anywhere;white-space:normal;padding:0 5px}
   #transport button:not(.primary){font-size:12px}
   #transport input{margin:0 4px;min-width:34px}

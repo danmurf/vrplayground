@@ -31,13 +31,20 @@ function profile(w,h,z,t){
   const f=k=>Math.sign(k)*Math.pow(Math.abs(k),.55)
   return vec(w*f(Math.cos(t)),h*f(Math.sin(t)),z)
 }
-function band(a,b){
+// Leave a central opening above and below the forward pane. The surrounding
+// hull continues down the port and starboard sides of the observation bay.
+const halfBay=1.07
+function sideArc(w,i){
+  const limit=Math.acos((halfBay/w)**(1/.55))
+  return (i<80?0:Math.PI)+limit*((i%80)/39.5-1)
+}
+function band(a,b,open=false){
   const points=[],indices=[]
-  for(let i=0;i<=160;i++){
+  for(let i=0;i<(open?160:161);i++){
     const t=i*Math.PI/80
-    points.push(profile(...a,t),profile(...b,t))
+    points.push(profile(...a,open?sideArc(a[0],i):t),profile(...b,open?sideArc(b[0],i):t))
     const k=2*i
-    if(i)indices.push(k-2,k-1,k,k-1,k+1,k)
+    if(i&&(!open||i!==80))indices.push(k-2,k-1,k,k-1,k+1,k)
   }
   const geometry=new T.BufferGeometry().setFromPoints(points)
   geometry.setIndex(indices);geometry.computeVertexNormals()
@@ -50,9 +57,9 @@ function instruments(group){
   const ctx=panel.getContext('2d')
   const map=new T.CanvasTexture(panel)
   map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
-  const screen=new T.Mesh(new T.PlaneGeometry(.57,.107),
+  const screen=new T.Mesh(new T.PlaneGeometry(.508,.095),
     material(new T.MeshBasicMaterial({map})))
-  screen.position.set(0,-.589,-.811)
+  screen.position.set(0,-.666,-1.012)
   screen.rotation.x=-.59
   group.add(screen)
   let last
@@ -123,11 +130,13 @@ export function cabin(){
     [1.22,.793,-1.092,trim],[1.231,.804,-1.1,alloy],[1.237,.81,-1.13,carbon],
     [1.25,.823,-1.144,seal],[1.29,.865,-1.103,slate],
     [1.48,1.025,-.986,carbon],[1.58,1.17,-.715,trim],
-    [1.64,1.25,-.37,slate],[1.64,1.25,1.22,slate],
+    [1.64,1.25,-.37,slate],[1.64,1.25,-.08,slate],[1.64,1.25,1.22,slate],
     [1.46,1.11,1.58,trim],[1.18,.95,1.71,slate]
   ]
-  for(let i=1;i<layers.length;i++)
-    add(band(layers[i-1].slice(0,3),layers[i].slice(0,3)),layers[i][3])
+  for(let i=1;i<layers.length;i++){
+    const open=layers[i][0]>1.25&&layers[i][2]<=-.08
+    add(band(layers[i-1].slice(0,3),layers[i].slice(0,3),open),layers[i][3])
+  }
   for(let i=0;i<44;i++){
     const {x,y}=profile(1.18,.752,0,(i+.5)*Math.PI/22)
     disc(x,y,-1.092,.019,.009,seal)
@@ -136,7 +145,7 @@ export function cabin(){
   }
   // Edge reflections in the transparent acrylic. Depth testing keeps them
   // behind the inner flange, even when the observer leans to one side.
-  const glass=new T.Mesh(new T.PlaneGeometry(2.32,1.43),new T.ShaderMaterial({
+  const acrylic=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`
       varying vec2 pt;
@@ -157,9 +166,57 @@ export function cabin(){
         float glint=smoothstep(.52,1.12,rim)*(.056+.035*eye.y)+strip*.12;
         gl_FragColor=vec4(.48,.88,1.,glint);
       }`
-  }))
-  glass.position.z=-1.227
-  group.add(glass)
+  })
+  function glass(width,height,y,z,angle){
+    const pane=new T.Mesh(new T.PlaneGeometry(width,height),acrylic)
+    pane.position.set(0,y,z)
+    pane.rotation.x=angle
+    group.add(pane)
+  }
+  glass(2.32,1.43,0,-1.227,0)
+
+  // Matching sloped pressure windows meet the main glass above and below.
+  // The lower pane runs back to the seat so a forward lean gives a vertical view.
+  function observationPane(s){
+    const angle=s*Math.atan2(.998,.36)
+    const y=s*.918,z=-.631
+    const point=(u,v,d)=>vec(u,v,d).applyAxisAngle(vec(1,0,0),angle).add(vec(0,y,z))
+    const rings=[
+      [.746,.474,-.04],[.733,.461,-.028,alloy],[.71,.445,.014,trim],
+      [.711,.446,.024,silver],[.728,.459,.028,seal],[.74,.471,.032,alloy],
+      [.794,.519,.03,trim],[.805,.528,.018,carbon],[.816,.54,0,slate]
+    ]
+    for(let i=1;i<rings.length;i++)
+      add(band(rings[i-1].slice(0,3),rings[i].slice(0,3)),rings[i][3],0,y,z,angle)
+
+    // Join the curved perimeter to the straight edges of the structural rails.
+    const flange=new T.Shape()
+    flange.moveTo(-halfBay,-.57);flange.lineTo(halfBay,-.57)
+    flange.lineTo(halfBay,.57);flange.lineTo(-halfBay,.57);flange.closePath()
+    const cutout=new T.Path()
+    for(let i=0;i<160;i++){
+      const p=profile(.816,.54,0,i*Math.PI/80)
+      if(i===0)cutout.moveTo(p.x,p.y)
+      else cutout.lineTo(p.x,p.y)
+    }
+    cutout.closePath();flange.holes.push(cutout)
+    add(new T.ShapeGeometry(flange),trim,0,y,z,angle)
+    const pane=point(0,0,-.033)
+    glass(1.5,.95,pane.y,pane.z,angle)
+    for(let i=0;i<26;i++){
+      const p=profile(.77,.496,0,(i+.5)*Math.PI/13)
+      const mount=point(p.x,p.y,.033)
+      add(new T.CylinderGeometry(.013,.013,.009,8),alloy,mount.x,mount.y,mount.z,angle+Math.PI/2)
+    }
+    for(const side of [-1,1]){
+      box(side*halfBay,s*.963,-.61,.13,.54,1.09,carbon,.04)
+      const rail=point(side*.784,0,.038)
+      box(rail.x,rail.y,rail.z,.008,.23,.004,ice,0,angle,0,luminous)
+    }
+    box(0,s*1.17,-.103,2*halfBay,.205,.111,trim,.022)
+  }
+  observationPane(-1)
+  observationPane(1)
 
   // Rear bulkhead, access hatch, dogs, hand wheel and hinges.
   box(0,0,1.76,2.55,2.02,.12,slate)
@@ -183,15 +240,16 @@ export function cabin(){
   }
 
   // Pressure ribs and a floor with inset anti-slip panels.
-  for(const z of [-.56,.14,.92,1.25]){
+  for(const z of [.14,.92,1.25]){
     const points=Array.from({length:65},(_,i)=>profile(1.62,1.199,z,i*Math.PI/32))
     tube(points,.059,trim)
     tube(points.map(p=>p.add(vec(0,0,.04))),.029,alloy)
   }
-  box(0,-1.208,0,3.06,.19,3.45,carbon)
+  box(0,-1.208,.78,3.06,.19,1.75,carbon)
+  for(const s of [-1,1])box(1.3*s,-1.208,-.59,.46,.19,1.05,carbon)
   for(let i=-3;i<=3;i++){
-    box(i*.32,-1.11,.12,.31,.028,2.67,trim)
-    box(i*.32,-1.09,.12,.267,.012,2.56,carbon,0,0,0,matte)
+    box(i*.32,-1.11,.7,.31,.028,1.53,trim)
+    box(i*.32,-1.09,.7,.267,.012,1.45,carbon,0,0,0,matte)
   }
 
   // A shared painted legend on each side panel, next to the air return.
@@ -217,8 +275,8 @@ export function cabin(){
   for(const side of [-1,1]){
     const s=side
     // Recessed cabin lighting and grab rails along the ceiling and sides.
-    box(.52*s,1.123,.24,.205,.097,1.83,carbon,.036)
-    box(.52*s,1.067,.24,.108,.023,1.62,0xa4ced4,0,0,0,luminous)
+    box(.52*s,1.123,.56,.205,.097,1.19,carbon,.036)
+    box(.52*s,1.067,.56,.108,.023,1.06,0xa4ced4,0,0,0,luminous)
     box(1.588*s,.08,.28,.105,1.126,1.67,slate,.025)
     for(let i=0;i<8;i++)box(1.498*s,.42-i*.042,.625,.021,.023,.416,seal)
     for(const z of [-.31,1.06]){
@@ -264,20 +322,17 @@ export function cabin(){
       box(x+.22*d,-.255,.829,.061,.083,.026,alloy,.01,.13)
     }
     box(x,-.459,.754,.129,.034,.092,0xac4e29,.014)
-    // Observer's armrests and restraint.
-    box(.348*s,-.602,.02,.103,.336,.33,trim,.027)
-    box(.348*s,-.416,-.055,.122,.098,.479,carbon,.04,0,0,matte)
-    box(.231*s,-.63,.035,.06,.04,.448,seal,.016,0,.14*s,matte)
-    box(.235*s,-.602,-.094,.082,.038,.084,alloy,.013)
+    // Keep the seat and armrests behind the lower window's near edge.
+    box(.348*s,-.602,.2,.103,.336,.33,trim,.027)
+    box(.348*s,-.416,.165,.122,.098,.479,carbon,.04,0,0,matte)
+    box(.231*s,-.63,.215,.06,.04,.448,seal,.016,0,.14*s,matte)
+    box(.235*s,-.602,.086,.082,.038,.084,alloy,.013)
   }
-  box(0,-.846,.058,.369,.556,.399,trim,.042)
-  box(0,-.715,.028,.603,.123,.589,leather,.056,0,0,matte)
-  box(0,-.519,.355,.581,.387,.129,leather,.043,.102,0,matte)
-  box(0,-.762,-.982,1.482,.219,.271,trim,.051)
-  box(0,-.625,-.865,.656,.169,.102,seal,.025,-.59)
-  for(const s of [-1,1]){
-    for(let i=0;i<5;i++)box((.39+i*.06)*s,-.636,-.969,.034,.011,.049,i===4?alloy:carbon,.004)
-  }
+  box(0,-.846,.238,.369,.556,.399,trim,.042)
+  box(0,-.715,.208,.603,.123,.589,leather,.056,0,0,matte)
+  box(0,-.519,.535,.581,.387,.129,leather,.043,.102,0,matte)
+  // Keep the instruments on the narrow crossbar between the two panes.
+  box(0,-.705,-1.065,.563,.12,.093,seal,.015,-.59)
   group.userData.readout=instruments(group)
   for(const [mat,{p,n,c,faces}] of batches){
     const geom=new T.BufferGeometry()

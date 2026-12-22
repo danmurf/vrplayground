@@ -26,8 +26,9 @@ The scene is an exterior reconstruction. NASA's model was scaled and adapted wit
 
 Open [RMS Titanic](https://danmurf.github.io/vrplayground/#titanic) or select it in Places. Choose **Begin descent** to start just below the North Atlantic surface or **Skip to wreck** to begin at the bow. The 10 minute 55 second tour includes both hull sections and the debris field. It stops at the stern. Play again to descend from the surface.
 
-The browser and headset share the same cabin. You sit at the panoramic window while the submersible follows the route. Turn to either side for the consoles, look down for the depth and heading display or turn around to see the seats and hatch. The floodlights follow the vehicle.
+The browser and headset share the same cabin. The submersible stays level as it descends, turns and rises over the wreck. Look ahead through the panoramic window, up through the roof at the surface or down past the instruments to see the decks beneath you. The sub's floodlights illuminate the water ahead and below.
 
+- In a browser, choose **Look down** or press **V** to turn toward the lower window. The button lights up when a landmark passes below. Choose **Look ahead** or press **V** again to face forward. In VR, just look down through the glass.
 - Drag with the mouse or a finger, or use the arrow keys, to turn your head. Use **WASD** to lean forward, back or sideways, and **Q / E** to lower or raise your viewpoint. Scroll to zoom. Press **R** or use the crosshair to recenter.
 - **Space** pauses or resumes. Select the chapter name to jump, use **[** and **]** to move between chapters, or scrub the timeline. Change speed from half to four times normal. The sun button cycles through three floodlight settings.
 - **H** toggles the overlay. During the tour, move the pointer or touch the window to reveal the controls. The sound button enables optional cabin ambience.
