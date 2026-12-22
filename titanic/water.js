@@ -19,7 +19,12 @@ vec3 scatter(vec3 ray,float dist){
   float haze=1.-exp(-dist*.091);
   vec3 blue=vec3(.001,.006,.014)+vec3(.003,.041,.075)*smoothstep(-.51,.71,ray.y);
   blue+=lamp*(vec3(.001,.092,.142)*pow(max(0.,ray.z),2.)+vec3(.065,.194,.205)*g);
-  return blue*haze;
+  // Work lights project in vehicle coordinates, independently of head rotation.
+  vec2 beam=vec2(abs(ray.x),ray.y)/max(.2,ray.z)-vec2(.94,-.412);
+  float width=.035+.18*length(beam);
+  float angle=abs(dot(beam,vec2(.36,.91)))/width;
+  float shaft=exp(-angle*angle-2.1*length(beam))*smoothstep(.1,.55,ray.z);
+  return blue*haze+lamp*vec3(.5,1.,1.23)*shaft*smoothstep(1.,7.,dist);
 }
 `
 const rockVertex=`
@@ -68,10 +73,11 @@ void main(){
     grain*=.39+.61*smoothstep(-3.,6.,clearance);
   }
   if(deck)grain*=.7+.3*smoothstep(.0,.053,abs(fract(st.y*5.)-.5));
-  vec3 L=normalize(origin+rightDir*sign(ray.x)*2.-vertical*1.3-world);
+  vec3 L=normalize(origin+rightDir*sign(dot(world-origin,rightDir))*2.-vertical*1.3-world);
   float lambert=max(0.,dot(m,L));
   float spec=pow(lambert,16.)*.066;
-  float spread=pow(max(0.,ray.z),10.)+.58*cone(ray,dist);
+  vec3 lampRay=sight(normalize(world-origin));
+  float spread=pow(max(0.,lampRay.z),10.)+.58*cone(lampRay,length(world-origin));
   float flux=lamp*spread*1.62/(1.+.00112*dist*dist);
   vec3 albedo=base*grain*vec3(1.63,1.,.77);
   vec3 lit=flux*(albedo*(.24+.81*lambert)+spec)*exp(-dist*vec3(.038,.014,.008));
@@ -144,7 +150,9 @@ const snowFragment=common+`
 varying float shine;
 void main(){
   vec3 delta=world-cameraPosition;
-  float k=cone(sight(normalize(delta)),length(delta));
+  vec3 offset=world-origin;
+  if(dot(offset,forward)<1.24)discard;
+  float k=cone(sight(normalize(offset)),length(offset));
   float a=shine*(.48+lamp*1.76*k+.53*sun)*pow(1.-smoothstep(0.,.51,length(gl_PointCoord-.5)),1.43);
   gl_FragColor=vec4(.76,.93,1.,a);
 }

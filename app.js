@@ -100,7 +100,11 @@ function visit(view){
   move(view.x,view.z)
 }
 function choose(i){
-  dive?.leave()
+  if(dive){
+    dive.leave()
+    rig.quaternion.identity()
+    rig.updateMatrixWorld(true)
+  }
   if(current!==undefined){
     worlds[current].audio?.stop()
     worlds[current].leave?.()

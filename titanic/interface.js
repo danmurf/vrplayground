@@ -1,5 +1,4 @@
 import {chapters,duration,chapterAt} from './route.js'
-import {viewport} from './window.js'
 const icons={
   sub:'<path d="M7 16h10a5 5 0 0 0 0-10H7a5 5 0 0 0 0 10ZM7 6V3h6l2 3M1 8v6m4 5h14"/><circle cx="16.5" cy="11" r="2.3"/><path d="M6 11h3"/>',
   sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',
@@ -57,7 +56,7 @@ export function controls(state,seek,toggle,center){
   el.id='dive'
   document.body.append(el)
   const $=id=>el.querySelector('#'+id)
-  el.innerHTML=`<div id="shade"></div><canvas id="frame"></canvas><div id="hud">
+  el.innerHTML=`<div id="shade"></div><div id="hud">
     <div id="upper"><div id="identity">${svg('sub')}NEREID</div>
       <div id="telemetry"></div>
       <div id="toolbar"><button id="sound"></button><button id="map"></button><button id="vr"></button><button id="dive-full"></button></div>
@@ -75,9 +74,9 @@ export function controls(state,seek,toggle,center){
         <button id="light"></button><button id="center"></button>
       </div>
       <div id="route" hidden></div>
-      <button id="skip">Skip descent ${svg('skip')}</button><span id="hint">Drag to look · H to hide controls</span>
+      <button id="skip">Skip descent ${svg('skip')}</button><span id="hint">Drag to look · WASD to lean · R to center</span>
     </div>
-    <div id="bearing"><span></span></div></div>`
+    </div>`
   function icon(id,key,title){
     const b=$(id)
     if(b.title===title)return
@@ -123,8 +122,6 @@ export function controls(state,seek,toggle,center){
     b.onclick=()=>{route(false);seek(t,state.playing)}
     $('route').append(b)
   }
-  function resize(){viewport($('frame'))}
-  resize();addEventListener('resize',resize)
   let timer,lastChapter
   function wake(){
     clearTimeout(timer)
@@ -151,7 +148,7 @@ export function controls(state,seek,toggle,center){
     icon('dive-full',document.fullscreenElement?'exit':'full',document.fullscreenElement?'Exit fullscreen':'Fullscreen')
     wake()
   }
-  function update(depth,bearing){
+  function update(depth){
     const i=chapterAt(state.t)
     if(i!==lastChapter){
       lastChapter=i
@@ -160,7 +157,6 @@ export function controls(state,seek,toggle,center){
       $('skip').hidden=i!==0;$('hint').hidden=i===0;wake()
     }
     const set=(elem,text)=>{if(elem.textContent!==text)elem.textContent=text}
-    set($('bearing').firstElementChild,String(Math.round(bearing+3600)%360).padStart(3,'0')+'°')
     if(state.intro)return
     set($('telemetry'),Math.round(depth).toLocaleString('en-US')+' m')
     set($('clock'),time(state.t)+' / '+time(duration))

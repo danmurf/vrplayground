@@ -7,7 +7,7 @@ export function optics(low){
   const stage=new T.Scene(), flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const size=new T.Vector2()
   const uniforms={image:{value:target.texture},distanceMap:{value:target.depthTexture},size:{value:size},
-    near:{value:.1},far:{value:160},light:{value:1}}
+    near:{value:.1},far:{value:160}}
   stage.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms,
     vertexShader:`
@@ -17,7 +17,7 @@ export function optics(low){
       varying vec2 coord;
       uniform vec2 size;
       uniform sampler2D image,distanceMap;
-      uniform float near,far,light;
+      uniform float near,far;
       float depthAt(vec2 p){
         float z=texture2D(distanceMap,p).x;
         return near*far/(far-z*(far-near));
@@ -41,21 +41,15 @@ export function optics(low){
           }
           color*=exp(-shade*.165*(1.-smoothstep(28.,51.,d)));
         }
-        // Side-mounted work lights in the near water column.
-        vec2 beam=vec2(abs(p.x),p.y)-vec2(.55,-.34);
-        float width=.018+.18*length(beam);
-        float a=abs(dot(beam,vec2(.57,.82)))/width;
-        float cone=exp(-a*a)*exp(-3.8*length(beam));
-        color+=light*vec3(.51,1.1,1.33)*cone*smoothstep(1.,14.,d);
         color*=1.-.52*smoothstep(.18,.64,length(p));
         color+=.023*(noise-.5);
         gl_FragColor=vec4(color,1.);
       }`
   })))
-  return (renderer,scene,camera,light)=>{
+  return (renderer,scene,camera)=>{
     renderer.getDrawingBufferSize(size)
     if(size.x!==target.width||size.y!==target.height)target.setSize(size.x,size.y)
-    uniforms.near.value=camera.near;uniforms.far.value=camera.far;uniforms.light.value=light
+    uniforms.near.value=camera.near;uniforms.far.value=camera.far
     renderer.setRenderTarget(target)
     renderer.render(scene,camera)
     renderer.setRenderTarget(null)

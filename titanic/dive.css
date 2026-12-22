@@ -3,8 +3,8 @@ body.diving{overflow:hidden;background:#020910}
 .diving #status{z-index:4;background:#0b1e29eb;font-size:14px;text-align:center}
 #dive{position:fixed;inset:0;z-index:2;pointer-events:none;font-family:Arial,sans-serif;color:#f2fbff;--aqua:#93f4ef;--side:clamp(60px,10.2vw,190px);--rim:min(1vh,1vw)}
 #dive [hidden]{display:none}
-#frame,#shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#shade{background:linear-gradient(0deg,#000c17b0,transparent 36%),linear-gradient(180deg,#01081070,transparent 26%);box-shadow:inset 0 0 8vmin 3vmin #000a}
+#shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#shade{background:linear-gradient(0deg,#000c1766,transparent 36%),linear-gradient(180deg,#0108103d,transparent 26%);box-shadow:inset 0 0 5vmin 1vmin #0005}
 #hud{position:absolute;inset:0}
 #dive button{flex-shrink:0;display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:0;background:#03152180;border:1px solid #c0e3ec48;backdrop-filter:blur(12px);border-radius:32px;transition:background .18s,border-color .18s,color .18s;font:500 14px Arial,sans-serif;color:#f3fbff;min-width:42px;height:42px}
 #dive button:hover,#dive button:focus-visible{background:#194452a6;border-color:#a0c9cf}
@@ -27,10 +27,6 @@ body.diving{overflow:hidden;background:#020910}
 #buttons button:last-child{background-color:#081c2880;border-color:#b7e4ea66}
 #buttons button:last-child:hover{background-color:#183b4c}
 #buttons button:last-child svg{width:16px}
-#bearing{position:absolute;bottom:.8vmin;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:1.4vmin;color:#88dbe1;font:500 1.63vmin/1.4 ui-monospace,monospace;text-shadow:0 0 9px #4fdfff6b;letter-spacing:.09em}
-#bearing:before,#bearing:after{content:'';width:min(9vw,13vmin);height:.8vmin;background:repeating-linear-gradient(to right,#70c2d7 0 1px,transparent 1px .98vmin);mask-image:linear-gradient(to right,transparent,black)}
-#bearing:after{transform:scaleX(-1)}
-#bearing span:before{content:'';position:absolute;top:-.55vmin;left:50%;border:.32vmin solid transparent;border-top-color:#7eeff0}
 #panel{bottom:12%;gap:22px;align-items:flex-end}
 #telemetry{color:var(--aqua);font:14px monospace;text-shadow:0 2px 4px #02131a;}
 #telemetry b{color:#fff;font-weight:400}

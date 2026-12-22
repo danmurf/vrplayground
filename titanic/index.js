@@ -23,7 +23,12 @@ export function titanic(software){
   }
   const state={intro:true,playing:false,t:57,light:1,rate:1,active:false,audio:false}
   let pan=0,tilt=0,zoom=1,stickReady=true,elapsed=0
-  function center(){pan=tilt=0;zoom=1}
+  const lean=v(),seat=v(0,1.65,0),entry=v(),alignment=new T.Quaternion()
+  let alignXR=true
+  function center(){
+    pan=tilt=0;zoom=1
+    lean.set(0,0,0)
+  }
   function seek(t,play){
     state.intro=false;state.t=T.MathUtils.clamp(t,0,duration)
     state.playing=play&&state.t<duration
@@ -34,7 +39,7 @@ export function titanic(software){
     else{state.playing=!state.playing;ui.refresh()}
   }
   function drag(x,y){
-    pan-=x*.0035/zoom;tilt=T.MathUtils.clamp(tilt-y*.0035/zoom,-1.25,1.25)
+    pan-=x*.0045/zoom;tilt=T.MathUtils.clamp(tilt-y*.0045/zoom,-1.54,1.54)
   }
   const ui=controls(state,seek,toggle,center)
   function key(code){
@@ -56,7 +61,32 @@ export function titanic(software){
       }
     }
   }
-  const eye=v(),q=new T.Quaternion()
+  const eye=v(),q=new T.Quaternion(),attitude=new T.Euler(0,0,0,'YXZ')
+  // The vessel owns the viewport and the lights. The viewer's pose is local
+  // to the seat, including the physical tracking origin in a headset.
+  function passenger(rig,camera,renderer,frame){
+    if(renderer.xr.isPresenting){
+      if(alignXR){
+        const pose=frame?.getViewerPose(renderer.xr.getReferenceSpace())
+        if(!pose)return
+        entry.copy(pose.transform.position)
+        attitude.setFromQuaternion(alignment.copy(pose.transform.orientation))
+        alignment.setFromAxisAngle(v(0,1,0),-attitude.y)
+        alignXR=false
+      }
+      rig.quaternion.copy(q).multiply(alignment)
+      rig.position.copy(entry).applyQuaternion(rig.quaternion).negate().add(eye)
+      rig.position.addScaledVector(v(0,0,-1).applyQuaternion(q),.32)
+    }else{
+      rig.quaternion.copy(q)
+      rig.position.copy(lean).sub(seat).applyQuaternion(q).add(eye)
+      camera.rotation.set(tilt,pan,0,'YXZ')
+      const fov=Math.min(82,2*T.MathUtils.radToDeg(Math.atan(Math.max(.64,1.105/camera.aspect))))
+      camera.fov=fov/zoom
+      camera.updateProjectionMatrix()
+    }
+    rig.updateMatrixWorld(true)
+  }
   let lastView,drawNeeded=true
   function step(dt,rig,camera,renderer,frame,keys,frozen){
     const xr=renderer.xr.isPresenting
@@ -66,6 +96,9 @@ export function titanic(software){
       if(xr)stick(frame)
       else{
         const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
+        lean.x=T.MathUtils.clamp(lean.x+axis('KeyD','KeyA')*dt*.54,-.38,.38)
+        lean.y=T.MathUtils.clamp(lean.y+axis('KeyE','KeyQ')*dt*.48,-.26,.3)
+        lean.z=T.MathUtils.clamp(lean.z+axis('KeyS','KeyW')*dt*.57,-.53,.18)
         drag(axis('ArrowRight','ArrowLeft')*dt*305,axis('ArrowDown','ArrowUp')*dt*240)
       }
       if(state.playing){
@@ -74,7 +107,7 @@ export function titanic(software){
       }
     }
     if(software&&!xr){
-      const view=[state.t,pan,tilt,zoom,state.light,state.intro,state.playing,innerWidth,innerHeight,sea.ready()].join(',')
+      const view=[state.t,pan,tilt,zoom,lean.x,lean.y,lean.z,state.light,state.intro,state.playing,innerWidth,innerHeight,sea.ready()].join(',')
       drawNeeded=view!==lastView
       lastView=view
     }
@@ -94,35 +127,27 @@ export function titanic(software){
     }
     fore.visible=x<245&&y<130
     aft.visible=x>506&&y<130
-    rig.position.copy(eye);rig.position.y-=1.65
-    sub.visible=xr
-    if(xr){
-      rig.rotation.y=yaw
-      sub.position.copy(eye);sub.rotation.y=yaw
-      q.setFromEuler(new T.Euler(pitch,yaw,0,'YXZ'))
-    }else{
-      rig.rotation.y=0
-      camera.fov=(aspect<1?65:51)/zoom;camera.updateProjectionMatrix()
-      camera.rotation.set(T.MathUtils.clamp(pitch+tilt,-1.55,1.55),yaw+pan,0,'YXZ')
-      q.copy(camera.quaternion)
-    }
-    rig.updateMatrixWorld(true)
+    q.setFromEuler(attitude.set(pitch,yaw,0,'YXZ'))
+    sub.position.copy(eye)
+    sub.quaternion.copy(q)
+    passenger(rig,camera,renderer,frame)
     const light=state.light*(.27+.73*T.MathUtils.smoothstep(state.t,5,30))
     sea.update(eye,q,elapsed,light,renderer)
-    ui.update(3800-eye.y,125-yaw*180/Math.PI)
+    sub.userData.readout(3800-eye.y,125-yaw*180/Math.PI,state.light)
+    ui.update(3800-eye.y)
   }
   function activate(xr){
-    lastView=null
+    alignXR=true;lastView=null
     state.active=true;state.intro=!xr;state.t=xr?0:57;state.playing=xr
     center();ui.refresh()
   }
   return {
     root,canWalk:()=>false,spawn:{x:0,z:0,yaw:0,pitch:0},fog:null,
     dive:{activate,step,key,drag,toggle,
-      enterXR(){if(state.intro)activate(true);else center()},
+      enterXR(){alignXR=true;if(state.intro)activate(true);else center()},
       zoom(delta){zoom=T.MathUtils.clamp(zoom*Math.exp(-delta*.001),.85,2.45)},
       leave(){state.active=false;ui.leave()},
-      render(renderer,scene,camera){if(drawNeeded)draw(renderer,scene,camera,state.light)}
+      render(renderer,scene,camera){if(drawNeeded)draw(renderer,scene,camera)}
     }
   }
 }
