@@ -67,6 +67,7 @@ dialog b{color:white}
 #guide,#normal{line-height:1.5;font-size:14px}
 @media(max-width:730px){#normal{display:none}}
 </style>
+<link rel="stylesheet" href="./titanic/dive.css">
 <link rel="stylesheet" href="eagle/style.css">
 <header>
 <div class="mission lunar">
@@ -114,7 +115,7 @@ dialog b{color:white}
 <button id="help" title="Controls" aria-label="Controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4 2.6Q12 12.2 12 14m0 3v.1"/></svg></button>
 <button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
 </nav><div id="guide" hidden><b>Photograph the street from the tip</b><br><span class="stick-guide">Use the stick or WASD to walk · Drag to look<br>Trigger or Space to shoot · Grip for menu · R to return</span><span class="touch-guide">Drag to look · Tap the plank to move</span></div><p id="normal"><b>Open in your headset and select Enter VR</b><br>Left stick to walk · Right stick to turn<br>Grip for places and views · Trigger to teleport<br><span class="hint">Preview · Drag to look<span id="zoom"> · Scroll to zoom</span> · H to hide</span></p></footer>
-<dialog><section id="destinations"><small>CHOOSE A PLACE</small><div id="options"></div><p>Select your current place to return to the start.</p><p>Manhattan at Sunset is an independent reconstruction with no affiliation to the building owners or observation deck operators.</p><p>In Colchester, turn around at the start to find The Hole in the Wall and Balkerne Gate.</p><p>In VR, squeeze a grip for Places and use the trigger to select.</p></section>
+<dialog><section id="destinations"><small>CHOOSE A PLACE</small><div id="options"></div><p>Select your current place to return to the start.</p><p>Manhattan at Sunset is an independent reconstruction with no affiliation to the building owners or observation deck operators.</p><p>In Colchester, turn around at the start to find The Hole in the Wall and Balkerne Gate.</p><p>In VR, squeeze a grip for Places and use the trigger to select. During the Titanic dive, trigger pauses or resumes and right stick changes chapter.</p></section>
 <section id="flightGuide" hidden><small>APOLLO 11  /  20 JULY 1969</small>
 <h2>Inside Eagle</h2>
 <p>Watch the full flight at 1× or choose a mission phase to jump ahead. The clock shows time since launch. Use the docking window to see Columbia overhead, then return to the commander’s view for the inspection.</p>
@@ -130,7 +131,7 @@ dialog b{color:white}
 </section><button id="close">Close</button></dialog>
 <button id="photo" hidden>Take photo</button>
 <div id="status">Loading places…</div>
-<script type="importmap">{"imports":{"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/","three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
 import('./app.js').catch(e=>{document.querySelector('#status').textContent='Could not start. Check your connection and WebGL support.';console.error(e)})
 </script>

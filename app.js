@@ -4,6 +4,8 @@ const $=s=>document.querySelector(s)
 const scene=new T.Scene(),rig=new T.Group(),camera=new T.PerspectiveCamera(70,1,.04,160)
 scene.add(rig);rig.add(camera);camera.position.y=1.65
 const renderer=new T.WebGLRenderer({antialias:true})
+const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info')
+const software=info&&/SwiftShader|llvmpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
 renderer.xr.enabled=true
 renderer.xr.setReferenceSpaceType('local-floor')
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
@@ -17,7 +19,7 @@ function resize(){
 resize();window.onresize=resize
 const worlds=[],dialog=$('dialog'),menu=new T.Group()
 scene.add(menu);menu.visible=false
-let current,active,notice,alignEntry,previousView
+let current,active,notice,alignEntry,previousView,dive
 function message(t){
   clearTimeout(notice);$('#status').hidden=false;$('#status').textContent=t
   notice=setTimeout(()=>$('#status').hidden=true,5500)
@@ -98,13 +100,20 @@ function visit(view){
   move(view.x,view.z)
 }
 function choose(i){
+  dive?.leave()
   if(current!==undefined){
     worlds[current].audio?.stop()
     worlds[current].leave?.()
     scene.remove(worlds[current].root)
   }
-  worlds[i]??=places[i].create()
+  worlds[i]??=places[i].create(software)
   const world=worlds[i]
+  dive=world.dive
+  document.body.classList.toggle('diving',!!dive)
+  document.body.classList.remove('hide-ui')
+  rig.position.y=0
+  if(!renderer.xr.isPresenting)renderer.setPixelRatio(Math.min(devicePixelRatio,dive?1.35:1.75))
+  dive?.activate(renderer.xr.isPresenting)
   document.body.classList.toggle('eagle',!!world.stations)
   $('#station').selectedIndex=0
   redraw=true
@@ -171,7 +180,7 @@ function buildMenu(world){
     let y=(places.length+rows+1)*.1225
     panel('Choose a place',y)
     places.forEach((place,i)=>panel(place.name,y-=.245,i))
-    panel(rows?(world.viewLabel??'Terrace views'):'Left stick to walk · Right stick to turn',y-=.245)
+    panel(rows?(world.viewLabel??'Terrace views'):world.dive?'Trigger to pause · Right stick for chapters':'Left stick to walk · Right stick to turn',y-=.245)
     world.views?.forEach((view,i)=>{
       if(i%2===0)y-=.245
       panel(view.name,y,places.length+i,i%2?.31:-.31)
@@ -242,12 +251,21 @@ onkeydown=e=>{
     if(e.code==='KeyR')visit(worlds[current].spawn)
     if(e.code==='Space'){e.preventDefault();photograph()}
   }
+  if(dive&&!dialog.open&&!renderer.xr.isPresenting){
+    if(e.target.matches('input')&&e.code.startsWith('Arrow'))return
+    if(e.code==='Space'){
+      if(e.target.matches('button:focus-visible')&&e.target.id!=='dive-play')return
+      e.preventDefault()
+    }
+    if(!e.repeat)dive.key(e.code)
+  }
   keys.add(e.code)
 }
 onkeyup=e=>keys.delete(e.code)
 onblur=()=>keys.clear()
 const canvas=renderer.domElement
 canvas.onwheel=e=>{
+  if(dive&&!renderer.xr.isPresenting&&!dialog.open)return dive.zoom(e.deltaY)
   if(!worlds[current].views||renderer.xr.isPresenting||dialog.open)return
   e.preventDefault()
   camera.zoom=T.MathUtils.clamp(camera.zoom*Math.exp(-e.deltaY*.0015),1,3.5)
@@ -260,7 +278,7 @@ canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointerup=e=>{
-  if(!press||renderer.xr.isPresenting)return
+  if(dive||!press||renderer.xr.isPresenting)return
   if(Math.hypot(press.x-e.clientX,press.y-e.clientY)>5)return
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera)
   const target=groundHit()
@@ -268,6 +286,11 @@ canvas.onpointerup=e=>{
 }
 canvas.onpointermove=e=>{
   if(!canvas.hasPointerCapture(e.pointerId)||renderer.xr.isPresenting)return
+  if(dive){
+    dive.drag(e.clientX-press.x,e.clientY-press.y)
+    press={x:e.clientX,y:e.clientY}
+    return
+  }
   camera.rotation.y-=e.movementX*.004
   camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-e.movementY*.004,-1.45,1.45)
 }
@@ -305,7 +328,7 @@ const hands=[0,1].map(i=>{
     if(menu.visible){
       const hit=ray.intersectObjects(menu.children)[0]
       if(hit){line.scale.z=hit.distance;return hit.object.userData.index}
-    }else if(worlds[current].hand){line.scale.z=.001}
+    }else if(dive||worlds[current].hand){line.scale.z=.001}
     else if(!worlds[current].atTip?.()){
       const p=groundHit()
       if(p&&canWalk(p.x,p.z)&&clearPath(ray.ray.origin,p)){
@@ -318,6 +341,7 @@ const hands=[0,1].map(i=>{
   let side
   hand.addEventListener('connected',e=>side=e.data.handedness)
   hand.addEventListener('select',()=>{
+    if(dive&&!menu.visible)return dive.toggle()
     if(!menu.visible&&worlds[current].hand)return worlds[current].hand(side)
     wake()
     if(!menu.visible&&photograph())return
@@ -342,6 +366,7 @@ $('#enter').onclick=async()=>{
     const yaw=camera.rotation.y
     await renderer.xr.setSession(active)
     rig.rotation.y=yaw
+    dive?.enterXR()
     alignEntry=worlds[current].useFeet
   }catch(e){if(active)await active.end();message('Could not enter VR. Check headset permissions and try again.')}
 }
@@ -349,7 +374,8 @@ choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)))
 onhashchange=()=>choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)))
 let last=0
 renderer.setAnimationLoop((t,frame)=>{
-  const dt=T.MathUtils.clamp((t-last)/1000,0,.05);last=t
+  const dt=T.MathUtils.clamp((t-last)/1000,0,dive ? .35 : .05);last=t
+  dive?.step(dt,rig,camera,renderer,frame,keys,dialog.open||menu.visible||document.hidden)
   if(renderer.xr.isPresenting){
     // Align the board with the seated or standing entry pose once tracking starts.
     if(alignEntry){
@@ -365,14 +391,14 @@ renderer.setAnimationLoop((t,frame)=>{
         rig.updateMatrixWorld(true)
       }
     }
-    walkVR(frame,dt)
+    if(!dive)walkVR(frame,dt)
     menu.children.forEach(m=>m.material.color.set(0xffffff))
     for(const {hand,aim,dot} of hands){
       if(!hand.visible){dot.visible=false;continue}
       const i=aim()
       if(typeof i==='number')menu.children.find(m=>m.userData.index===i).material.color.set(0xcaff80)
     }
-  }else if(!dialog.open){
+  }else if(!dive&&!dialog.open){
     const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
     camera.rotation.y+=axis('ArrowLeft','ArrowRight')*dt*1.5
     const speed=worlds[current].speed??(keys.has('ShiftLeft')||keys.has('ShiftRight')?5:2.5)
@@ -381,6 +407,11 @@ renderer.setAnimationLoop((t,frame)=>{
     if(v.lengthSq())walk(rig.position,v)
   }
   const world=worlds[current]
+  if(dive){
+    if(renderer.xr.isPresenting)renderer.render(scene,camera)
+    else dive.render(renderer,scene,camera)
+    return
+  }
   const foot=renderer.xr.isPresenting?camera.getWorldPosition(head):rig.position
   rig.position.y=world.height?.(foot.x,foot.z)??0
   world.update(t*.001,world.useFeet?feet:rig.position,renderer,scene)

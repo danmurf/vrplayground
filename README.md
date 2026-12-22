@@ -14,6 +14,23 @@ The scene is an exterior reconstruction. NASA's model was scaled and adapted wit
 - [NASA 3D Resources, Earth (B)](https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7/Images%20and%20Textures/Earth%20(B)) supplies the cropped, rotated and shaded Earth photograph. Dust and foil maps were generated procedurally.
 - [Apollo 11 Lunar Surface Journal](https://www.nasa.gov/history/alsj/a11/a11.html) provides historical context. Approximate libration and distance were calculated using [Astronomy Engine](https://github.com/cosinekitty/astronomy).
 
+## RMS Titanic
+
+Open [RMS Titanic](https://danmurf.github.io/vrplayground/#titanic) or select it in Places. Choose **Begin descent** to start just below the North Atlantic surface or **Skip to wreck** to begin at the bow. The 10 minute 55 second tour includes both hull sections and the debris field. It stops at the stern. Play again to descend from the surface.
+
+- Drag or use the arrow keys to look around. Scroll to zoom. Press **R** or use the crosshair to recenter.
+- **Space** pauses or resumes. Select the chapter name to jump, use **[** and **]** to move between chapters, or scrub the timeline. Change speed from half to four times normal. The sun button cycles through three floodlight settings.
+- **H** toggles the overlay. During the tour, move the pointer or touch the window to reveal the controls. The sound button enables optional cabin ambience.
+- Use the map or **M** to switch places. In WebXR, look around from inside the pressure sphere. Trigger pauses or resumes, right stick left or right jumps between chapters and grip opens Places. Enter VR from a secure context.
+
+### What the model represents
+
+One world unit represents one metre. Scale references include the liner’s original 269 m length and 28.2 m beam, a roughly 140 m surviving bow, a wreck depth near 3,800 m and approximately 600 m between the two main sections. The bow is partly buried. The foremast lies across the bridge and the funnels are missing. The stern has collapsed decks, exposed reciprocating machinery and two wing screws.
+
+This is a hand-built interpretation. It uses neither survey data nor a scan. Damage, fittings, corrosion, debris locations, exact heights and the path of the submersible are illustrative. The configurable lighting uses approximate colour attenuation, suspended particles and backscatter. The depth readout follows the camera height relative to a nominal seabed. Descent and transit times are compressed.
+
+The geometry, corrosion maps, ocean, submersible and sound are generated specifically for this scene. Three.js 0.185.1 is bundled locally under [MIT](vendor/THREE-LICENSE.txt). WebGL 2 with hardware acceleration is recommended.
+
 ## Apollo 11 · Lunar Module Eagle
 
 Open [Lunar Landing](https://danmurf.github.io/vrplayground/#eagle) or select it in Places to start at undocking. At normal speed the flight takes 2 h 33 min 40 s. The clock shows hours, minutes and seconds since launch. Choose a phase or scrub to skip the long coast. **Powered descent** starts 12 min 35 s before touchdown.
@@ -99,4 +116,4 @@ The WebP maps in `jumbo/maps` are converted from [Poly Haven CC0 assets](https:/
 
 ## Local preview
 
-Serve the directory with `python3 -m http.server 3000` and open [the local scene](http://localhost:3000/#jumbo). Three.js loads from jsDelivr. WebXR requires a secure context such as the published HTTPS site.
+Serve the directory with `python3 -m http.server 3000` and open [the local scene](http://localhost:3000/#jumbo). Three.js and its GLTFLoader are served locally. WebXR requires a secure context such as the published HTTPS site.
