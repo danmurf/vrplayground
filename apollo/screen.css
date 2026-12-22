@@ -1,0 +1,69 @@
+#launch-mission{display:none}
+body.apollo{background:#283f61}
+.apollo footer{display:none}
+.apollo:not(.hide-ui) #launch-mission{display:flex}
+.apollo header,#launch-mission{
+  padding:clamp(20px,3.5vw,60px);color:#fffdf6;transition:opacity .45s;
+  text-shadow:0 2px 14px #0a183367
+}
+.apollo header{padding-top:clamp(20px,2.5vw,40px);background:linear-gradient(#091c3e57,transparent)}
+#launch-mission{
+  position:absolute;inset:auto 0 0;align-items:flex-end;justify-content:space-between;
+  background:linear-gradient(transparent,#070e1a33 25%,#050c15bc);pointer-events:none;
+  padding-top:120px
+}
+#launch-mission small{color:inherit;display:flex;align-items:center;gap:12px;font:600 12px monospace;letter-spacing:2px}
+#launch-mission small:before{content:"";width:28px;height:2px;background:#ffac62}
+#launch-mission h1{font:normal clamp(52px,5.7vw,96px)/1 Georgia;letter-spacing:-.05em;margin:12px 0 10px}
+#launch-mission p{display:flex;align-items:center;gap:7px;font:400 clamp(13px,1.1vw,18px) Arial,sans-serif}
+#launch-transport{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#launch-time{font:500 20px 'Courier New',monospace;letter-spacing:2px;margin-bottom:15px;text-shadow:0 1px 5px #000}
+#launch-mission #launch-play{height:55px;background:#fffdf5;color:#151c26;border:0;font-weight:bold;font-size:16px;padding:0 25px;gap:12px}
+#launch-mission #launch-play:hover{background:#ffdfbc}
+#launch-actions,#launch-buttons{display:flex;align-items:center;justify-content:center;gap:10px}
+#launch-mission button:not(#launch-play){height:48px;width:48px;padding:0;background-color:#10192659}
+#launch-mission button:not(#launch-play):hover,#launch-mission button#launch-zoom[aria-pressed=true]{background-color:#ffffff52}
+#launch-mission button[hidden],#launch-play.playing .triangle,#launch-play:not(.playing) .pause,#launch-sound[aria-pressed=true] .off,#launch-sound[aria-pressed=false] .on{display:none}
+#launch-mission svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#launch-mission #launch-play svg{width:17px;fill:currentColor;stroke:none}
+#launch-mission p svg{width:16px;height:16px}
+.apollo.watching header,.watching #launch-mission{opacity:0}
+.watching canvas{cursor:none}
+
+@media(max-width:820px){
+  .apollo strong{font-size:15px}
+  .apollo header button{padding:0 12px;font-size:13px;height:39px}
+  #launch-mission h1{font-size:44px}
+  #launch-mission p{font-size:12px}
+  #launch-mission button:not(#launch-play){width:40px;height:40px}
+  #launch-mission #launch-play{height:46px;font-size:14px;padding:0 18px}
+  #launch-actions{gap:6px}
+}
+@media(max-width:680px) and (orientation:portrait){
+  #launch-mission{flex-direction:column;align-items:center;gap:25px;padding-bottom:34px;text-align:center}
+  #launch-mission small{justify-content:center}
+  #launch-mission small:after{content:"";width:28px;height:2px;background:#ffac62}
+  #launch-mission h1{font-size:50px;margin:7px 0}
+  #launch-transport{position:static;transform:none}
+  #launch-time{margin-bottom:8px;font-size:18px}
+  #launch-actions{gap:14px}
+  .apollo strong{font-size:14px}
+  .apollo header{gap:6px;padding:17px 12px}
+}
+@media(max-height:520px){
+  .apollo header,#launch-mission{padding:12px 18px}
+  #launch-mission h1{font-size:35px;margin:6px 0}
+  #launch-mission p{display:none}
+  #launch-mission small{font-size:10px}
+  #launch-time{font-size:15px;margin-bottom:6px}
+}
+#launch-counter{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font:500 20px "Courier New",monospace;letter-spacing:2px;color:white;opacity:0;transition:opacity .35s;text-shadow:0 2px 5px black;pointer-events:none}
+.apollo.watching:not(.hide-ui) #launch-counter{opacity:1}
+.apollo.watching header button,.apollo.watching #launch-mission button{pointer-events:none}
+@media(max-width:680px) and (orientation:portrait) and (max-height:780px){
+  #launch-mission{gap:14px;padding-bottom:20px}
+  #launch-mission h1{font-size:39px}
+}
+@media(max-width:680px) and (orientation:portrait) and (max-height:670px){
+  #launch-mission p,#launch-mission small{display:none}
+}

@@ -112,6 +112,7 @@ function choose(i){
   }
   worlds[i]??=places[i].create(software)
   const world=worlds[i]
+  document.body.classList.toggle('apollo',!!world.launch)
   dive=world.dive
   document.body.classList.toggle('diving',!!dive)
   document.body.classList.remove('hide-ui')
@@ -184,7 +185,7 @@ function buildMenu(world){
     let y=(places.length+rows+1)*.1225
     panel('Choose a place',y)
     places.forEach((place,i)=>panel(place.name,y-=.245,i))
-    panel(rows?(world.viewLabel??'Terrace views'):world.dive?'Trigger to pause · Right stick for chapters':'Left stick to walk · Right stick to turn',y-=.245)
+    panel(world.launch?'Trigger to start or pause · Grip for Places':rows?(world.viewLabel??'Terrace views'):world.dive?'Trigger to pause · Right stick for chapters':'Left stick to walk · Right stick to turn',y-=.245)
     world.views?.forEach((view,i)=>{
       if(i%2===0)y-=.245
       panel(view.name,y,places.length+i,i%2?.31:-.31)
@@ -211,6 +212,8 @@ $('#full').onclick=async()=>{
     else await document.documentElement.requestFullscreen()
   }catch{message('Fullscreen is unavailable in this browser.')}
 }
+$('#launch-full').hidden=$('#full').hidden
+$('#launch-full').onclick=$('#full').onclick
 $('#earth').onclick=()=>{
   const target=previousView||worlds[current].earthView
   previousView=previousView?null:{pitch:camera.rotation.x,yaw:camera.rotation.y}
@@ -237,9 +240,17 @@ $('#photo').onclick=photograph
 const wake=()=>worlds[current]?.audio?.start()
 window.addEventListener('pointerdown',wake)
 window.addEventListener('keydown',wake)
+for(const type of ['pointermove','pointerdown','click','keydown']){
+  window.addEventListener(type,()=>worlds[current]?.launch?.wake())
+}
 const keys=new Set()
 onkeydown=e=>{
   const world=worlds[current]
+  if(world.launch&&e.code==='Space'&&!dialog.open&&!renderer.xr.isPresenting){
+    if(e.target.matches('button:focus-visible')&&e.target.id!=='launch-play')return
+    e.preventDefault()
+    if(!e.repeat)world.launch.toggle()
+  }
   if(world.stations&&!dialog.open&&!renderer.xr.isPresenting){
     if(e.target.matches('select,input,button')&&['Space','Enter','ArrowLeft','ArrowRight'].includes(e.code))return
     if(!e.repeat)world.key(e.code)
@@ -282,7 +293,7 @@ canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointerup=e=>{
-  if(dive||!press||renderer.xr.isPresenting)return
+  if(dive||worlds[current].pan||!press||renderer.xr.isPresenting)return
   if(Math.hypot(press.x-e.clientX,press.y-e.clientY)>5)return
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera)
   const target=groundHit()
@@ -293,6 +304,11 @@ canvas.onpointermove=e=>{
   if(dive){
     dive.drag(e.clientX-press.x,e.clientY-press.y)
     press={x:e.clientX,y:e.clientY}
+    return
+  }
+  if(worlds[current].pan){
+    const scale=camera.fov*Math.PI/180/innerHeight
+    worlds[current].pan(e.movementX*scale,e.movementY*scale)
     return
   }
   camera.rotation.y-=e.movementX*.004
@@ -402,7 +418,7 @@ renderer.setAnimationLoop((t,frame)=>{
       const i=aim()
       if(typeof i==='number')menu.children.find(m=>m.userData.index===i).material.color.set(0xcaff80)
     }
-  }else if(!dive&&!dialog.open){
+  }else if(!dive&&!worlds[current].pan&&!dialog.open){
     const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
     camera.rotation.y+=axis('ArrowLeft','ArrowRight')*dt*1.5
     const speed=worlds[current].speed??(keys.has('ShiftLeft')||keys.has('ShiftRight')?5:2.5)
@@ -418,7 +434,7 @@ renderer.setAnimationLoop((t,frame)=>{
   }
   const foot=renderer.xr.isPresenting?camera.getWorldPosition(head):rig.position
   rig.position.y=world.height?.(foot.x,foot.z)??0
-  world.update(t*.001,world.useFeet?feet:rig.position,renderer,scene)
+  world.update(t*.001,world.useFeet?feet:rig.position,renderer,scene,camera)
   if(world.snap)$('#photo').hidden=!world.atTip()
   if(!renderer.xr.isPresenting&&world.earthView){
     if(!world.loaded)return

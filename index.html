@@ -69,6 +69,7 @@ dialog b{color:white}
 </style>
 <link rel="stylesheet" href="./titanic/dive.css">
 <link rel="stylesheet" href="eagle/style.css">
+<link rel="stylesheet" href="./apollo/screen.css">
 <header>
 <div class="mission lunar">
 <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
@@ -107,6 +108,26 @@ dialog b{color:white}
 </div>
 </section>
 
+<div id="launch-counter" aria-hidden="true"></div>
+<section id="launch-mission" aria-label="Apollo 11 launch">
+  <div>
+    <small>16 JULY 1969</small>
+    <h1>Apollo 11</h1>
+    <p><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Kennedy Space Center &nbsp;·&nbsp; Pad 39A</p>
+  </div>
+  <div id="launch-transport">
+    <div id="launch-time">T−00:00:20</div>
+    <div id="launch-buttons">
+      <button id="launch-reset" title="Reset countdown" aria-label="Reset countdown" hidden><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button>
+      <button id="launch-play"><svg viewBox="0 0 20 20"><path class="triangle" d="M3 2Q3 0 5 1L18 9Q19.5 10 18 11L5 19Q3 20 3 18Z"/><path class="pause" d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg><span id="launch-playText">Start countdown</span></button>
+    </div>
+  </div>
+  <div id="launch-actions">
+    <button id="launch-sound" title="Sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+    <button id="launch-zoom" title="3× zoom" aria-label="3× zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg></button>
+    <button id="launch-full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+</section>
 <footer>
 <div><small id="label"></small><h1 id="name"></h1><div id="views" aria-label="Terrace views"></div><div id="coords"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>0.674° N &nbsp; 23.473° E</div></div>
 <nav id="tools" aria-label="View controls">
@@ -115,7 +136,7 @@ dialog b{color:white}
 <button id="help" title="Controls" aria-label="Controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4 2.6Q12 12.2 12 14m0 3v.1"/></svg></button>
 <button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
 </nav><div id="guide" hidden><b>Photograph the street from the tip</b><br><span class="stick-guide">Use the stick or WASD to walk · Drag to look<br>Trigger or Space to shoot · Grip for menu · R to return</span><span class="touch-guide">Drag to look · Tap the plank to move</span></div><p id="normal"><b>Open in your headset and select Enter VR</b><br>Left stick to walk · Right stick to turn<br>Grip for places and views · Trigger to teleport<br><span class="hint">Preview · Drag to look<span id="zoom"> · Scroll to zoom</span> · H to hide</span></p></footer>
-<dialog><section id="destinations"><small>CHOOSE A PLACE</small><div id="options"></div><p>Select your current place to return to the start.</p><p>Manhattan at Sunset is an independent reconstruction with no affiliation to the building owners or observation deck operators.</p><p>In Colchester, turn around at the start to find The Hole in the Wall and Balkerne Gate.</p><p>In VR, squeeze a grip for Places and use the trigger to select. During the Titanic dive, trigger pauses or resumes and right stick changes chapter.</p></section>
+<dialog><section id="destinations"><small>CHOOSE A PLACE</small><div id="options"></div><p>Select your current place to return to the start.</p><p>Manhattan at Sunset is an independent reconstruction with no affiliation to the building owners or observation deck operators.</p><p>In Colchester, turn around at the start to find The Hole in the Wall and Balkerne Gate.</p><p>In VR, squeeze a grip for Places and use the trigger to select. At Apollo 11 Launch, pull the trigger or press Space to start or pause. During the Titanic dive, trigger pauses or resumes and right stick changes chapter.</p></section>
 <section id="flightGuide" hidden><small>APOLLO 11  /  20 JULY 1969</small>
 <h2>Inside Eagle</h2>
 <p>Watch the full flight at 1× or choose a mission phase to jump ahead. The clock shows time since launch. Use the docking window to see Columbia overhead, then return to the commander’s view for the inspection.</p>

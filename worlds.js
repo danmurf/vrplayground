@@ -1,3 +1,4 @@
+import {apollo} from './apollo/index.js'
 import {titanic} from './titanic/index.js'
 import {eagle} from './eagle/index.js'
 import {moon} from './moon/index.js'
@@ -8,6 +9,7 @@ import {jumbo} from './jumbo/index.js'
 // Each destination supplies its own spawn, navigation and scenery.
 export const places=[
   {name:'Tranquility Base',location:'Apollo 11',hash:'#moon',create:moon},
+  {name:'Apollo 11 Launch',location:'Kennedy Space Center',hash:'#apollo11',create:apollo},
   {name:'Lunar Landing',location:'Apollo 11',hash:'#eagle',create:eagle},
   {name:'RMS Titanic',location:'North Atlantic',hash:'#titanic',create:titanic},
   {name:'Jumbo Water Tower',location:'Colchester',hash:'#jumbo',create:jumbo},

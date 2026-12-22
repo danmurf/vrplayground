@@ -2,6 +2,14 @@
 
 Built for VR. Open the secure site in your headset and choose **Enter VR**. Desktop and phone browsers provide a preview.
 
+## Apollo 11 Launch · 16 July 1969
+
+Choose **Apollo 11 Launch** in Places or [open Pad 39A](https://danmurf.github.io/vrplayground/#apollo11). Start the countdown for the final 20 seconds before liftoff and the first 90 seconds of powered flight at real-time speed. Space starts or pauses. Move the pointer or tap to reveal controls. Drag to reframe before liftoff, especially at 3× zoom. The camera follows the vehicle automatically.
+
+In WebXR, stand at the railing and look straight out over the water. Pull a trigger to start, pause or replay. Look up to follow the rocket. Use the left stick to move along the bank or squeeze a grip to choose a place.
+
+This is a simulation. The screen view uses an AI-generated backdrop with a separate 3D Saturn V and animated exhaust. The headset has an independently modelled full-scale viewing area at about 4.85 km, so the vehicle appears smaller. The flight profile and scenery are illustrative. Synthesized engine noise arrives about 14 seconds after visible ignition.
+
 ## Tranquility Base · Apollo 11
 
 Open [Tranquility Base](https://danmurf.github.io/vrplayground/#moon) (the default place) to explore the Sea of Tranquility during the lunar EVA on 21 July 1969 UTC. Walk up to the ladder on Eagle’s forward leg or follow the boot tracks to the flag, TV camera and experiments. Use **Find Earth** to look up without changing magnification, then **Back to view** to restore your direction. In VR, face west along the ladder's outward direction and look about 60° up. Step clear of the spacecraft for an unobstructed view.
