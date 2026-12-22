@@ -1,0 +1,82 @@
+#mission{display:none}
+body.apollo{background:#283f61}
+.apollo footer{display:none}
+.apollo:not(.hide-ui) #mission{display:flex}
+.apollo header,#mission{
+  padding:clamp(20px,3.5vw,60px);color:#fffdf6;transition:opacity .45s;
+  text-shadow:0 2px 14px #0a183367
+}
+.apollo header{padding-top:clamp(20px,2.5vw,40px);background:linear-gradient(#091c3e57,transparent)}
+.apollo strong{letter-spacing:-.6px;font:600 18px Arial,sans-serif}
+.apollo strong svg{stroke:currentColor}
+.apollo button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  background:#11223e47;border:1px solid #ffffff73;color:white;
+  font:500 14px Arial,sans-serif;height:44px;padding:0 19px;
+  backdrop-filter:blur(14px);transition:background .18s,transform .18s
+}
+.apollo button:hover,.apollo #enter:hover{background:#10213894}
+.apollo button:active{transform:scale(.96)}
+.apollo #enter{color:white;background:#0a1b334a}
+.apollo #enter:before{content:"";width:22px;height:18px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18' fill='none' stroke='white' stroke-width='1.6'%3E%3Cpath d='M5 3h14q3 0 3 3v7q0 3-4 2l-5-3h-2l-5 3q-4 1-4-2V6q0-3 3-3Z'/%3E%3Ccircle cx='7' cy='9' r='1.5'/%3E%3Ccircle cx='17' cy='9' r='1.5'/%3E%3C/svg%3E")}
+#mission{
+  position:absolute;inset:auto 0 0;align-items:flex-end;justify-content:space-between;
+  background:linear-gradient(transparent,#070e1a33 25%,#050c15bc);pointer-events:none;
+  padding-top:120px
+}
+#mission small{display:flex;align-items:center;gap:12px;letter-spacing:2.6px;font:600 12px monospace;letter-spacing:2px}
+#mission small:before{content:"";width:28px;height:2px;background:#ffac62}
+#mission h1{font-size:clamp(52px,5.7vw,96px);letter-spacing:-.05em;margin:12px 0 10px}
+#mission p{display:flex;align-items:center;gap:7px;font:400 clamp(13px,1.1vw,18px) Arial,sans-serif}
+#transport{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+#time{font:500 20px 'Courier New',monospace;letter-spacing:2px;margin-bottom:15px;text-shadow:0 1px 5px #000}
+#mission #play{height:55px;background:#fffdf5;color:#151c26;border:0;font-weight:bold;font-size:16px;padding:0 25px;gap:12px}
+#mission #play:hover{background:#ffdfbc}
+#actions,#buttons{display:flex;align-items:center;justify-content:center;gap:10px}
+#mission button:not(#play){height:48px;width:48px;padding:0;background-color:#10192659}
+#mission button:not(#play):hover,#mission button#zoom[aria-pressed=true]{background-color:#ffffff52}
+#mission button[hidden],#play.playing .triangle,#play:not(.playing) .pause,#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+#mission svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#mission #play svg{width:17px;fill:currentColor;stroke:none}
+#mission p svg{width:16px;height:16px}
+.apollo.watching header,.watching #mission{opacity:0}
+.watching canvas{cursor:none}
+.apollo dialog button{height:auto}
+@media(max-width:820px){
+  .apollo strong{font-size:15px}
+  .apollo header button{padding:0 12px;font-size:13px;height:39px}
+  #mission h1{font-size:44px}
+  #mission p{font-size:12px}
+  #mission button:not(#play){width:40px;height:40px}
+  #mission #play{height:46px;font-size:14px;padding:0 18px}
+  #actions{gap:6px}
+}
+@media(max-width:680px) and (orientation:portrait){
+  #mission{display:flex;flex-direction:column;align-items:center;gap:25px;padding-bottom:34px;text-align:center}
+  #mission small{justify-content:center}
+  #mission small:after{content:"";width:28px;height:2px;background:#ffac62}
+  #mission h1{font-size:50px;margin:7px 0}
+  #transport{position:static;transform:none}
+  #time{margin-bottom:8px;font-size:18px}
+  #actions{gap:14px}
+  .apollo strong{font-size:14px}
+  .apollo header{gap:6px;padding:17px 12px}
+  .apollo #enter:before{display:none}
+}
+@media(max-height:520px){
+  .apollo header,#mission{padding:12px 18px}
+  #mission h1{font-size:35px;margin:6px 0}
+  #mission p{display:none}
+  #mission small{font-size:10px}
+  #time{font-size:15px;margin-bottom:6px}
+}
+#counter{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font:500 20px "Courier New",monospace;letter-spacing:2px;color:white;opacity:0;transition:opacity .35s;text-shadow:0 2px 5px black;pointer-events:none}
+.apollo.watching:not(.hide-ui) #counter{opacity:1}
+.apollo.watching button{pointer-events:none}
+@media(max-width:680px) and (orientation:portrait) and (max-height:780px){
+  #mission{gap:14px;padding-bottom:20px}
+  #mission h1{font-size:39px}
+}
+@media(max-width:680px) and (orientation:portrait) and (max-height:670px){
+  #mission p,#mission small{display:none}
+}

@@ -27,9 +27,30 @@ dialog p{margin-top:18px;color:#c1d4df}
 #status{position:fixed;top:23%;left:50%;transform:translateX(-50%);background:#132331;padding:14px;border-radius:16px}
 @media(max-width:720px){footer{display:block}footer p{margin-top:16px}strong{font-size:15px}button{padding:10px 12px;font-size:13px}strong svg{display:none}}
 </style>
+<link rel="stylesheet" href="./apollo/screen.css">
 <header><strong><svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="#dafe99" stroke-width="2.5"><path d="M2 23 12 6l6 10 5-7 9 16H3z"/><circle cx="26" cy="4" r="2"/></svg>VR Playground</strong><button id="places">Places ⌄</button><button id="enter">Enter VR</button></header>
 <footer><div><small id="label"></small><h1 id="name"></h1></div><p>Drag to look · WASD to walk · Tap ground to move<br>M for places · H to hide controls<br>VR · Left stick to walk · Right stick to turn<br>Grip for places · Trigger to teleport</p></footer>
-<dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Choose your current place to return to the start.</p><p>In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><p>Use the left stick to walk. Push forward to move where you’re facing. Flick the right stick left or right to turn 30°.</p><button id="close">Close</button></dialog>
+<div id="counter" aria-hidden="true"></div>
+<section id="mission" aria-label="Apollo 11 launch">
+  <div>
+    <small>16 JULY 1969</small>
+    <h1>Apollo 11</h1>
+    <p><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Kennedy Space Center &nbsp;·&nbsp; Pad 39A</p>
+  </div>
+  <div id="transport">
+    <div id="time">T−00:00:20</div>
+    <div id="buttons">
+      <button id="reset" title="Reset countdown" aria-label="Reset countdown" hidden><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button>
+      <button id="play"><svg viewBox="0 0 20 20"><path class="triangle" d="M3 2Q3 0 5 1L18 9Q19.5 10 18 11L5 19Q3 20 3 18Z"/><path class="pause" d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg><span id="playText">Start countdown</span></button>
+    </div>
+  </div>
+  <div id="actions">
+    <button id="sound" title="Sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+    <button id="zoom" title="3× zoom" aria-label="3× zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg></button>
+    <button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+</section>
+<dialog><small>CHOOSE A PLACE</small><div id="options"></div><p>Choose your current place to return to the start. For Apollo 11, press Space or pull the trigger in VR to start or pause. Move the pointer or tap to show controls.</p><p>In VR, squeeze either grip to open this menu, then point and pull the trigger.</p><p>Use the left stick to walk. Push forward to move where you’re facing. Flick the right stick left or right to turn 30°.</p><button id="close">Close</button></dialog>
 <div id="status">Loading places…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js"}}</script>
 <script type="module">

@@ -70,8 +70,18 @@ function walkVR(frame,dt){
   rig.updateMatrixWorld(true)
 }
 function choose(i){
-  if(current!==undefined)scene.remove(worlds[current].root)
+  if(current!==undefined){
+    worlds[current].reset?.()
+    scene.remove(worlds[current].root)
+  }
   worlds[i]??=places[i].create()
+  const world=worlds[i]
+  world.reset?.()
+  document.body.classList.toggle('apollo',!!world.toggle)
+  document.body.classList.remove('hide-ui')
+  camera.fov=70;camera.far=world.far??160
+  camera.near=world.far ? .15 : .04
+  camera.updateProjectionMatrix()
   renderer.shadowMap.enabled=!!worlds[i].shadows
   current=i;scene.add(worlds[i].root);scene.fog=worlds[i].fog
   $('#name').textContent=places[i].name;$('#label').textContent=places[i].location.toUpperCase()
@@ -112,6 +122,9 @@ const keys=new Set()
 onkeydown=e=>{
   if(e.code==='KeyH'&&!e.repeat&&!dialog.open)document.body.classList.toggle('hide-ui')
   if(e.code==='KeyM'&&!e.repeat)toggle()
+  if(e.code==='Space'&&!e.repeat&&!dialog.open&&worlds[current].toggle){
+    e.preventDefault();worlds[current].toggle();wake()
+  }
   keys.add(e.code)
 }
 onkeyup=e=>keys.delete(e.code)
@@ -123,7 +136,7 @@ canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointerup=e=>{
-  if(!press||renderer.xr.isPresenting)return
+  if(!press||renderer.xr.isPresenting||worlds[current].pan)return
   if(Math.hypot(press.x-e.clientX,press.y-e.clientY)>5)return
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera)
   const target=ray.ray.intersectPlane(floor,new T.Vector3())
@@ -131,6 +144,11 @@ canvas.onpointerup=e=>{
 }
 canvas.onpointermove=e=>{
   if(!canvas.hasPointerCapture(e.pointerId)||renderer.xr.isPresenting)return
+  if(worlds[current].pan){
+    const scale=camera.fov*Math.PI/180/innerHeight
+    worlds[current].pan(e.movementX*scale,e.movementY*scale)
+    return
+  }
   camera.rotation.y-=e.movementX*.004
   camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-e.movementY*.004,-1.45,1.45)
 }
@@ -155,6 +173,7 @@ const hands=[0,1].map(i=>{
       const hit=ray.intersectObjects(menu.children)[0]
       if(hit){line.scale.z=hit.distance;return hit.object.userData.index}
     }else{
+      if(worlds[current].toggle)return
       const p=ray.ray.intersectPlane(floor,new T.Vector3())
       if(p&&canWalk(p.x,p.z)&&clearPath(ray.ray.origin,p)){
         dot.position.copy(p);dot.position.y=.04;dot.visible=true;line.scale.z=p.distanceTo(ray.ray.origin)
@@ -166,6 +185,7 @@ const hands=[0,1].map(i=>{
   hand.addEventListener('select',()=>{
     const target=aim()
     if(typeof target==='number')choose(target)
+    else if(!menu.visible&&worlds[current].toggle)worlds[current].toggle()
     else if(target)move(target.x,target.z)
   })
   return {hand,aim,dot}
@@ -185,6 +205,21 @@ $('#enter').onclick=async()=>{
   }catch(e){if(active)await active.end();message('Could not enter VR. Check headset permissions and try again.')}
 }
 choose(Math.max(0,places.findIndex(p=>p.hash===location.hash)));$('#status').hidden=true
+let timeout
+function wake(){
+  document.body.classList.remove('watching')
+  clearTimeout(timeout)
+  timeout=setTimeout(()=>{
+    if(document.body.classList.contains('running')&&!dialog.open)document.body.classList.add('watching')
+  },3200)
+}
+for(const type of ['pointermove','pointerdown','click','keydown'])addEventListener(type,wake)
+$('#full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen()
+    else await document.documentElement.requestFullscreen()
+  }catch{message('Fullscreen is unavailable in this browser.')}
+}
 let last=0
 renderer.setAnimationLoop((t,frame)=>{
   const dt=T.MathUtils.clamp((t-last)/1000,0,.05);last=t
@@ -196,7 +231,7 @@ renderer.setAnimationLoop((t,frame)=>{
       const i=aim()
       if(typeof i==='number')menu.children[i+1].material.color.set(0xcaff80)
     }
-  }else if(!dialog.open){
+  }else if(!dialog.open&&!worlds[current].pan){
     const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
     camera.rotation.y+=axis('ArrowLeft','ArrowRight')*dt*1.5
     const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?5:2.5
@@ -204,6 +239,6 @@ renderer.setAnimationLoop((t,frame)=>{
     v.applyAxisAngle(new T.Vector3(0,1,0),camera.rotation.y)
     if(v.lengthSq())walk(rig.position,v)
   }
-  worlds[current].update(t*.001,rig.position,renderer,scene)
+  worlds[current].update(t*.001,rig.position,renderer,scene,camera)
   renderer.render(scene,camera)
 })
