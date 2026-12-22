@@ -17,9 +17,11 @@ export function saturn(){
   function tube(a,b,r,s=r,color=white,x=0,z=0){
     return part(new T.CylinderGeometry(s,r,b-a,32),x,(a+b)/2,z,color)
   }
-  function checks(a,b,r,n){
-    for(let i=0;i<n;i++){
-      part(new T.CylinderGeometry(r,r,b-a,10,1,true,i*2*Math.PI/n-.36,Math.PI/n),0,(a+b)/2,0,black)
+  // Adjacent black and white sectors share a radius. Overlaying them at
+  // almost equal depths would shimmer across the lagoon.
+  function checks(a,b,r){
+    for(let i=0;i<8;i++){
+      part(new T.CylinderGeometry(r,r,b-a,5,1,true,i*Math.PI/4-.36,Math.PI/4),0,(a+b)/2,0,i%2?white:black)
     }
   }
   for(let i=0;i<5;i++){
@@ -30,14 +32,15 @@ export function saturn(){
     fin.rotation.set(-.42,i*Math.PI/2,0,'YXZ')
     tube(1.8,10,1.82,.25,white,x*1.27,z*1.27)
   }
-  tube(1.9,42,5.03)
-  checks(2,14,5.07,4)
-  checks(34,41,5.07,4)
+  checks(1.9,14,5.03)
+  tube(14,34,5.03)
+  checks(34,40,5.03)
   tube(40,42,5.08,5.08,black)
-  tube(42,67.7,5.03)
+  tube(42,64,5.03)
   tube(67.7,71.5,5.03,3.3,black)
-  checks(64,67.7,5.08,4)
-  tube(71.5,85.5,3.3)
+  checks(64,67.7,5.03)
+  tube(71.5,82.5,3.3)
+  tube(84.4,85.5,3.3)
   tube(82.5,84.4,3.34,3.34,black)
   tube(85.5,94,3.3,1.96)
   tube(94,98,1.96,1.96,metal)

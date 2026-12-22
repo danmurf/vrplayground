@@ -67,3 +67,4 @@ body.apollo{background:#283f61}
 @media(max-width:680px) and (orientation:portrait) and (max-height:670px){
   #launch-mission p,#launch-mission small{display:none}
 }
+#launch-mission button#launch-zoom{width:auto;padding:0 13px;gap:5px}

@@ -1,49 +1,51 @@
 import * as T from 'three'
+import {lagoon} from './lagoon.js'
+import {models} from './models.js'
+import {vegetation} from './vegetation.js'
+import {cameraStand,picnic} from './equipment.js'
 
-// The headset uses a complete environment in metres instead of the
-// narrow-angle photographic view. Keep the near shore at room scale.
 export function shoreline(root,sky){
   const group=new T.Group();root.add(group)
+  const water=lagoon(group,sky),sway=vegetation(group)
   function mesh(geometry,material,x,y,z){
     const m=new T.Mesh(geometry,material)
     m.position.set(x,y,z);group.add(m);return m
   }
-  function box(w,h,d,color,x,y,z){
-    return mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color}),x,y,z)
+  function map(name,x,y){
+    const tex=new T.TextureLoader().load(new URL('../jumbo/maps/'+name+'.webp',import.meta.url).href)
+    tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping
+    tex.repeat.set(x,y);tex.anisotropy=8
+    return tex
   }
-  mesh(new T.SphereGeometry(20000,64,32),new T.MeshBasicMaterial({map:sky,side:T.BackSide,depthWrite:false}),0,0,0).renderOrder=-5
-  const water=mesh(new T.PlaneGeometry(26000,26000),new T.ShaderMaterial({
-    uniforms:{clock:{value:0},sky:{value:sky}},
-    vertexShader:`
-      varying vec3 world;
-      void main(){
-        world=(modelMatrix*vec4(position,1.)).xyz;
-        gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
-      }`,
-    fragmentShader:`
-      varying vec3 world; uniform float clock;uniform sampler2D sky;
-      void main(){
-        vec2 p=world.xz;
-        vec3 dir=normalize(world-cameraPosition);
-        float x=sin(dot(p,vec2(4.,7.))+clock*2.)+.45*cos(13.*p.y+clock*3.+sin(p.x));
-        float y=sin(dot(p,vec2(2.,11.))+clock*2.4)+.5*cos(17.*p.x+clock+sin(14.*p.y));
-        vec3 n=normalize(vec3(.047*x,1.,.086*y));
-        vec3 r=reflect(dir,n);
-        vec2 st=vec2(atan(r.z,r.x)*.159+.5,asin(abs(r.y))*.318+.5);
-        vec3 c=mix(vec3(.013,.057,.088),texture2D(sky,st).rgb,.13+.34*pow(1.-abs(dir.y),6.));
-        c+=vec3(2.,1.8,1.45)*pow(max(dot(r,normalize(vec3(.52,.38,-1.))),0.),460.);
-        gl_FragColor=vec4(c,1.);
-        #include <colorspace_fragment>
-      }`
-  }),0,-1.1,0)
-  water.rotation.x=-Math.PI/2
-  const grass=new T.TextureLoader().load(new URL('../jumbo/maps/grass_ground.webp',import.meta.url).href)
-  grass.colorSpace=T.SRGBColorSpace;grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(64,32)
-  mesh(new T.BoxGeometry(256,2,128),new T.MeshLambertMaterial({map:grass}),0,-1,60)
-  // Timber safety rail and reeds at the water's edge.
+  const ground=new T.MeshLambertMaterial({map:map('grass_ground',42,24)})
+  mesh(new T.BoxGeometry(168,2,96),ground,0,-1,41).receiveShadow=true
+  const {beam,flush}=models(group,true)
+  const wood=new T.MeshLambertMaterial({map:map('oak_wood_planks',2.4,.27),color:0xad906b})
+  const timber=new T.BoxGeometry(2.985,.117,.165)
+  const post=new T.BoxGeometry(.155,1.04,.155)
+  const end=new T.MeshLambertMaterial({map:map('oak_wood_planks',.22,1.6),color:0x9d845d})
+  for(let i=-6;i<=6;i++){
+    const x=i*3+1.5
+    const pillar=mesh(post,end,x,.52,-4.88)
+    pillar.castShadow=pillar.receiveShadow=true
+    if(i===6)break
+    const top=mesh(timber,wood,x+1.5,.99,-4.78)
+    top.receiveShadow=top.castShadow=true
+    beam([x,.49,-4.86],[x+3,.49,-4.86],.019,0x696b63,true)
+    for(const y of [.955,1.019])beam([x,y,-4.72],[x,y,-4.675],.027,0x585350,true)
+  }
+  flush()
+  cameraStand(group,-1.06,-2.83,0)
+  cameraStand(group,6.1,-3.2,.12)
+  cameraStand(group,-6.8,-3.44,.04)
+  picnic(group)
   // A flag at the end of the rail provides a nearby point of reference.
-  mesh(new T.CylinderGeometry(.024,.04,3.35),new T.MeshStandardMaterial({color:0xbcbcc2}),2.96,1.675,-3.34)
-  mesh(new T.SphereGeometry(.074),new T.MeshStandardMaterial({color:0xe7b355}),2.96,3.37,-3.34)
+  mesh(new T.CylinderGeometry(.024,.04,3.02),new T.MeshStandardMaterial({color:0xbcbcc2}),2.52,1.51,-6.49)
+  mesh(new T.SphereGeometry(.074),new T.MeshStandardMaterial({color:0xe7b355}),2.52,3.04,-6.49)
+  const fittings=models(group,true)
+  fittings.beam([2.484,.3,-6.48],[2.484,2.96,-6.48],.005,0xe2dfc7)
+  for(const y of [2.11,2.88])fittings.add('tube',0xe2bf71,2.52,y,-6.49,.04,.026,.04)
+  fittings.flush()
   const fabric=document.createElement('canvas');fabric.width=988;fabric.height=520
   const ctx=fabric.getContext('2d')
   for(let i=0;i<13;i++){
@@ -61,69 +63,42 @@ export function shoreline(root,sky){
     ctx.fill()
   }
   const cloth=new T.CanvasTexture(fabric);cloth.colorSpace=T.SRGBColorSpace
-  const flag=mesh(new T.PlaneGeometry(1.52,.8,40,12),new T.MeshLambertMaterial({map:cloth,side:T.DoubleSide}),2.2,2.82,-3.34)
+  const flag=mesh(new T.PlaneGeometry(1.52,.8,40,12),new T.MeshLambertMaterial({map:cloth,side:T.DoubleSide}),1.76,2.49,-6.49)
   function wave(time){
     const {position,uv}=flag.geometry.attributes
     for(let i=0;i<position.count;i++){
       const s=1-uv.getX(i),v=uv.getY(i)
-      const phase=12*s-time*6+v*.65
-      position.setZ(i,s*(.15*Math.sin(phase)+.046*Math.sin(phase*2.3+v)))
-      position.setY(i,(v-.5)*.8-s*(.18+.07*Math.sin(phase*.55)))
+      const phase=11*s-time*4.8+v*1.73+Math.sin(time*2.6+v)*.58
+      position.setX(i,.76-1.52*s+.04*s*Math.sin(phase))
+      position.setZ(i,Math.sqrt(s)*(.17*Math.sin(phase)+.048*Math.sin(phase*2.3+v)))
+      position.setY(i,(v-.5)*.8-s*(.17+.078*Math.sin(phase*.55)+.022*Math.cos(phase*1.43+v)))
     }
     position.needsUpdate=true
     flag.geometry.computeVertexNormals()
   }
-  const wood=new T.TextureLoader().load(new URL('../jumbo/maps/oak_wood_planks.webp',import.meta.url).href)
-  wood.colorSpace=T.SRGBColorSpace;wood.wrapS=T.RepeatWrapping;wood.repeat.x=9
-  mesh(new T.BoxGeometry(36,.105,.17),new T.MeshLambertMaterial({map:wood}),0,1,-2.55)
-  for(let i=-7;i<=7;i++)box(.13,1,.13,0x785439,i*2.4, .5,-2.55)
-  const blades=[],colors=[]
-  for(let i=0;i<5800;i++){
-    const x=Math.random()*34-17,z=-2.75-Math.random()*1.2,h=.16+Math.random()**2*.65
-    blades.push(x,0,z,x+.038,0,z,x+Math.random()*.22,h,z-.15)
-    colors.push(.05,.052,.012,.07,.08,.012,.17+h*.3,.22+h*.23,.05)
-  }
-  const reeds=new T.BufferGeometry()
-  reeds.setAttribute('position',new T.Float32BufferAttribute(blades,3))
-  reeds.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  mesh(reeds,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0)
-  // Clumps of coastal scrub enclose the grass behind the viewing area.
-  const brush=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),1900)
-  const clump=new T.Object3D(),leaf=new T.Color()
-  for(let i=0;i<brush.count;i++){
-    const x=100*Math.random()-50,z=12+Math.random()*37
-    clump.position.set(x,.35,z)
-    clump.scale.set(1+Math.random(),.65+Math.random()*z*.095,1.5)
-    clump.rotation.y=Math.random()*6
-    clump.updateMatrix()
-    brush.setMatrixAt(i,clump.matrix)
-    brush.setColorAt(i,leaf.setHSL(.18+Math.random()*.09,.29+Math.random()*.28,.16+Math.random()*.16))
-  }
-  group.add(brush)
-  // The far bank and mobile launcher.
-  box(14000,14,200,0x485748,0,4,-5050)
-  box(230,15,126,0xa09b8d,0,6,-4850)
-  box(46,8,40,0x656360,-10,18,-4850)
-  for(let i=0;i<4;i++)box(1.5,120,1.5,0x913f2b,-30+i%2*14,82,-4857+14*Math.floor(i/2))
-  for(let i=0;i<16;i++){
-    box(17,1.25,17,0x883e33,-23,25+i*7.5,-4850)
-    if(i<12&&i%2)box(12,1.5,3,0x763629,-11,25+i*7.5,-4850)
-  }
-  box(38,2,3,0x8c4233,-16,144,-4850)
-  // A small countdown board below the line of sight.
+
+  // A physical countdown clock beside the rail, visible from either eye.
   const c=document.createElement('canvas');c.width=1024;c.height=256
-  const g=c.getContext('2d'),map=new T.CanvasTexture(c)
-  map.colorSpace=T.SRGBColorSpace
-  const board=mesh(new T.PlaneGeometry(1.1,.275),new T.MeshBasicMaterial({map}),0,1.2,-2.54)
-  board.rotation.x=-.13
+  const g=c.getContext('2d'),display=new T.CanvasTexture(c)
+  display.colorSpace=T.SRGBColorSpace;display.anisotropy=8
+  const housing=new T.MeshLambertMaterial({color:0x263239})
+  const face=new T.MeshBasicMaterial({map:display})
+  const clock=new T.Group();group.add(clock)
+  clock.position.set(.98,1.18,-4.8)
+  clock.rotation.x=-.09
+  const frame=new T.Mesh(new T.BoxGeometry(.88,.25,.132),housing)
+  clock.add(frame)
+  const board=new T.Mesh(new T.PlaneGeometry(.842,.21),face)
+  board.position.z=.067;clock.add(board)
   let previous
-  return {group,update(seconds,text){
-    wave(seconds)
-    water.material.uniforms.clock.value=seconds
+  return (seconds,t,rocket,eye,text)=>{
+    wave(seconds);sway(seconds);water(seconds,t,rocket,eye)
     if(text===previous)return
     previous=text
-    g.fillStyle='#16232b';g.fillRect(0,0,1024,256)
-    g.fillStyle='#ffdc99';g.font='bold 72px monospace';g.textAlign='center'
-    g.fillText(text,512,151,960);map.needsUpdate=true
-  }}
+    g.fillStyle='#111820';g.fillRect(0,0,1024,256)
+    g.textAlign='center';g.font='bold 34px monospace'
+    g.fillStyle='#dad8c8';g.fillText('K S C    •    L A U N C H    C O M P L E X    3 9 A',512,53,950)
+    g.fillStyle='#ffb55e';g.font='bold 146px monospace'
+    g.fillText(text,512,202,963);display.needsUpdate=true
+  }
 }

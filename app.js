@@ -295,7 +295,7 @@ canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointerup=e=>{
-  if(dive||worlds[current].pan||!press||renderer.xr.isPresenting)return
+  if(dive||!press||renderer.xr.isPresenting)return
   if(Math.hypot(press.x-e.clientX,press.y-e.clientY)>5)return
   ray.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},camera)
   const target=groundHit()
@@ -308,13 +308,10 @@ canvas.onpointermove=e=>{
     press={x:e.clientX,y:e.clientY}
     return
   }
-  if(worlds[current].pan){
-    const scale=camera.fov*Math.PI/180/innerHeight
-    worlds[current].pan(e.movementX*scale,e.movementY*scale)
-    return
-  }
-  camera.rotation.y-=e.movementX*.004
-  camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-e.movementY*.004,-1.45,1.45)
+  worlds[current].launch?.release()
+  const sensitivity=worlds[current].launch?Math.max(.0018,camera.fov*Math.PI/180/innerHeight):.004
+  camera.rotation.y-=e.movementX*sensitivity
+  camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-e.movementY*sensitivity,-1.45,1.45)
 }
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0)
 function groundHit(){
@@ -420,9 +417,11 @@ renderer.setAnimationLoop((t,frame)=>{
       const i=aim()
       if(typeof i==='number')menu.children.find(m=>m.userData.index===i).material.color.set(0xcaff80)
     }
-  }else if(!dive&&!worlds[current].pan&&!dialog.open){
+  }else if(!dive&&!dialog.open){
     const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
-    camera.rotation.y+=axis('ArrowLeft','ArrowRight')*dt*1.5
+    const turn=axis('ArrowLeft','ArrowRight')
+    if(turn)worlds[current].launch?.release()
+    camera.rotation.y+=turn*dt*1.5
     const speed=worlds[current].speed??(keys.has('ShiftLeft')||keys.has('ShiftRight')?5:2.5)
     const v=new T.Vector3(axis('KeyD','KeyA'),0,axis('KeyS','KeyW')).normalize().multiplyScalar(dt*speed)
     v.applyAxisAngle(new T.Vector3(0,1,0),camera.rotation.y)

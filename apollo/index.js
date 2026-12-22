@@ -2,6 +2,7 @@ import * as T from 'three'
 import {saturn,trajectory} from './saturn.js'
 import {exhaust} from './exhaust.js'
 import {sound} from './audio.js'
+import {complex} from './pad.js'
 import {view} from './view.js'
 import {shoreline} from './shoreline.js'
 
@@ -10,11 +11,20 @@ const $=id=>document.getElementById('launch-'+id)
 export function apollo(){
   const root=new T.Group(),rocket=saturn(),audio=sound()
   const sun=new T.DirectionalLight(0xfff2db,2.75)
-  sun.position.set(8,6,3)
-  root.add(sun,new T.HemisphereLight(0xe0eeff,0xc6aea2,1.71),rocket)
+  sun.position.set(12,12,6)
+  sun.castShadow=true
+  Object.assign(sun.shadow.camera,{left:-16,right:16,bottom:-16,top:16,near:.5,far:46})
+  sun.shadow.mapSize.set(2048,2048)
+  sun.shadow.normalBias=.013;sun.shadow.bias=-.00016
+  sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true
+  root.add(sun,new T.HemisphereLight(0xe0eeff,0xc6aea2,1.71))
   const sky=new T.TextureLoader().load(new URL('../jumbo/maps/sky.webp',import.meta.url).href)
   sky.colorSpace=T.SRGBColorSpace
-  const photo=view(root,sky),vr=shoreline(root,sky),effects=exhaust(root,rocket)
+  // Compress only the distant range about the eye to keep the depth buffer
+  // precise on the pad while retaining its angular size and parallax.
+  const range=new T.Group(),eye=new T.Vector3()
+  range.scale.setScalar(1/32);range.add(rocket);root.add(range)
+  const lens=view(),shore=shoreline(root,sky),effects=exhaust(range,rocket),arms=complex(range)
   let t=start,playing=false,muted=false,magnify=false,last=performance.now()/1000,animation=0
   let state
   function display(){
@@ -31,7 +41,6 @@ export function apollo(){
     $('reset').hidden=t===start&&!playing
     $('zoom').setAttribute('aria-pressed',magnify)
     $('sound').setAttribute('aria-pressed',!muted)
-    document.body.classList.toggle('running',playing)
     if(!playing)document.body.classList.remove('watching')
   }
   let timeout
@@ -44,7 +53,7 @@ export function apollo(){
   }
   function reset(){
     clearTimeout(timeout)
-    playing=magnify=false;t=start;audio.quiet();photo.reset();display()
+    playing=magnify=false;t=start;audio.quiet();lens.reset();display()
   }
   function toggle(){
     if(t>=end)reset()
@@ -63,12 +72,20 @@ export function apollo(){
     display()
   }
   reset()
-  return {root,launch:{toggle,wake},hand:toggle,leave:reset,useFeet:true,spawn:{x:0,z:0,pitch:0,yaw:0},fog:null,far:35000,
-    canWalk:(x,z)=>Math.abs(x)<10&&z>-2&&z<7,
-    pan:(x,y)=>photo.pan(x,y),
+  function release(){
+    lens.release()
+    if(magnify){magnify=false;display()}
+  }
+  const obstacles=[[-1.06,-2.83],[6.1,-3.2],[-6.8,-3.44],[-3.5,2.9],[-2.5,3.2],
+    [4.6,1],[5.6,1.6],[-6,-2],[-1.53,3.1],[3.9,.78]]
+  return {root,launch:{toggle,wake,release},hand:toggle,leave:reset,useFeet:true,shadows:true,
+    spawn:{x:0,z:0,pitch:.023,yaw:0},fov:30,near:.1,far:2400,
+    fog:new T.FogExp2(0xaac5dd,.0025),
+    canWalk:(x,z)=>Math.abs(x)<9&&z>-4.39&&z<7&&obstacles.every(([a,b])=>Math.hypot(a-x,b-z)>.58),
     update(seconds,pos,renderer,scene,camera){
       const xr=renderer.xr.isPresenting
-      camera.near=xr ? .23 : 180
+      camera.getWorldPosition(eye)
+      range.position.copy(eye).multiplyScalar(1-range.scale.x)
       const now=performance.now()/1000,dt=Math.max(0,now-last);last=now
       if(playing){
         t=Math.min(end,t+dt)
@@ -80,8 +97,9 @@ export function apollo(){
       rocket.position.copy(trajectory(t))
       rocket.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),trajectory(t+.05).sub(trajectory(t)).normalize())
       effects(t,animation)
-      photo.frame.visible=!xr;vr.group.visible=xr
-      if(xr)vr.update(animation,playing?$('time').textContent:'Trigger to '+$('playText').textContent.toLowerCase())
-      else photo.update(camera,rocket.position,t,animation,magnify,dt)
+      arms(t)
+      shore(animation,t,rocket,eye,xr&&!playing?'Trigger to '+$('playText').textContent.toLowerCase():$('time').textContent)
+      if(xr)camera.near=.1
+      else lens.update(camera,rocket,magnify,dt)
     }}
 }

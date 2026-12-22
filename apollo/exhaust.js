@@ -41,7 +41,7 @@ export function exhaust(root,rocket){
       void main(){
         v=uv;c=tint;altitude=centerSize.y+position.y*centerSize.w;
         vec4 p=modelViewMatrix*vec4(centerSize.xyz,1.);
-        p.xy+=position.xy*centerSize.w;
+        p.xy+=position.xy*centerSize.w*length(modelViewMatrix[0].xyz);
         gl_Position=projectionMatrix*p;
       }`,
     fragmentShader:`
